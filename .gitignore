@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+dev-dist
 *.local
 
 # Environment variables
@@ -32,3 +33,12 @@ firebase-debug.log
 *.njsproj
 *.sln
 *.sw?
+
+# Agent pipeline, worktrees and local emulator
+.pipeline/
+.claude/worktrees/
+.claude/settings.local.json
+.emulator-data/
+firestore-debug.log*
+ui-debug.log*
+coverage

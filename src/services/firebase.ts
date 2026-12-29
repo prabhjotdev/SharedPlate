@@ -1,7 +1,10 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { getFirestore } from 'firebase/firestore';
+import { connectAuthEmulator, getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore';
 import { getMessaging, isSupported } from 'firebase/messaging';
+
+// Local emulator mode (npm run dev:emu, tests). Never set in production builds.
+const useEmulator = import.meta.env.VITE_USE_EMULATOR === 'true';
 
 // Firebase configuration
 // TODO: Replace with your Firebase project credentials
@@ -16,11 +19,20 @@ export const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+// The demo- project id can never reach a real Firebase project
+const app = initializeApp(
+  useEmulator
+    ? { apiKey: 'demo', projectId: 'demo-sharedplate', appId: 'demo', messagingSenderId: 'demo' }
+    : firebaseConfig
+);
 
 // Initialize services
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+if (useEmulator) {
+  connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+  connectFirestoreEmulator(db, '127.0.0.1', 8080);
+}
 export const googleProvider = new GoogleAuthProvider();
 
 // Initialize Firebase Messaging (only in supported browsers)

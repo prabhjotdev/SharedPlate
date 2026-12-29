@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  SharedPlate mockup kit. Copy this file to .pipeline/mockup/index.html and
+  replace the example frames. Keep the <style> block: it mirrors src/index.css
+  and the Tailwind classes the app uses, so mockups and the real app match.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup — FEATURE NAME</title>
+<style>
+/* primary-* and warm-* from src/index.css; the rest are Tailwind 4 defaults */
+:root{--p50:oklch(.97 .02 175);--p100:oklch(.93 .04 175);--p300:oklch(.78 .12 175);--p400:oklch(.68 .15 175);--p500:oklch(.6 .16 175);--p600:oklch(.52 .14 175);--p900:oklch(.28 .08 175);
+--bg:oklch(.985 .005 80);--surface:#fff;--surface-2:oklch(.967 .003 264.542);--ink:oklch(.21 .034 264.665);--muted:oklch(.551 .027 264.364);--line:oklch(.928 .006 264.531);
+--brand:var(--p600);--brand-text:var(--p600);--brand-soft:var(--p50);--avatar:var(--p100);
+--ok:oklch(.527 .154 150.069);--ok-soft:oklch(.962 .044 156.743);--warn:oklch(.554 .135 66.442);--warn-soft:oklch(.973 .071 103.193);--bad:oklch(.505 .213 27.518);--bad-soft:oklch(.936 .032 17.717);--heart:oklch(.637 .237 25.331)}
+.dark{--bg:oklch(.21 .034 264.665);--surface:oklch(.278 .033 256.848);--surface-2:oklch(.373 .034 259.733);--ink:oklch(.967 .003 264.542);--muted:oklch(.707 .022 261.325);--line:oklch(.373 .034 259.733);
+--brand-text:var(--p400);--brand-soft:color-mix(in oklab,var(--p900) 40%,transparent);--avatar:var(--p900);
+--ok:oklch(.871 .15 154.449);--ok-soft:oklch(.393 .095 152.535/.4);--warn:oklch(.905 .182 98.111);--warn-soft:oklch(.421 .095 57.708/.4);--bad:oklch(.808 .114 19.571);--bad-soft:oklch(.396 .141 25.723/.4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;padding:32px;background:#e5e7eb;font:16px/1.5 ui-sans-serif,system-ui,sans-serif;color:var(--ink)}
+h1,h2,h3,p{margin:0}
+.board{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start;margin-bottom:48px}
+.label{font-weight:600;font-size:14px;color:#4b5563;margin:0 0 8px}
+/* Frames */
+.frame{background:var(--bg);color:var(--ink);overflow:hidden;position:relative;border-radius:24px;box-shadow:0 10px 30px rgb(0 0 0/.12)}
+.phone{width:390px;height:844px}.tablet{width:820px;height:1180px}.desktop{width:1440px;height:900px}
+.main{padding:16px 16px 84px;display:flex;flex-direction:column;gap:12px;height:calc(100% - 57px);overflow:hidden}
+/* Navigation: same at every size */
+.head{height:57px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line);font-weight:700;font-size:20px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--avatar);color:var(--brand-text);display:grid;place-items:center;font-size:14px;font-weight:600}
+.tabs{position:absolute;inset:auto 0 0;height:68px;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;padding:8px 16px}
+.tabs>div{width:100%;max-width:512px;display:flex;justify-content:space-around}
+.tab{min-width:64px;height:52px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--muted)}
+.tab.on{color:var(--brand-text);background:var(--brand-soft)}
+.fab{position:absolute;right:16px;bottom:96px;width:56px;height:56px;border-radius:16px;background:var(--brand);color:#fff;display:grid;place-items:center;box-shadow:0 6px 14px rgb(0 0 0/.18)}
+/* Surfaces */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgb(0 0 0/.08);padding:16px}
+.recipe{display:flex;padding:0;overflow:hidden;min-height:104px}
+.recipe .thumb{width:96px;flex:none;background:var(--brand-soft);color:var(--p500);display:grid;place-items:center}
+.recipe .body{flex:1;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.line{display:flex;align-items:center;gap:12px}
+.muted{color:var(--muted)}.small{font-size:14px}.title{font-size:24px;font-weight:700}.cook{font-size:18px;line-height:1.625}
+/* Pills and chips */
+.pill{display:inline-flex;border-radius:999px;padding:4px 8px;font-size:12px;line-height:1.3;font-weight:500}
+.easy{background:var(--ok-soft);color:var(--ok)}.medium,.warn{background:var(--warn-soft);color:var(--warn)}.hard{background:var(--bad-soft);color:var(--bad)}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+/* Controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:12px;font-weight:600;background:var(--brand);color:#fff}
+.btn.secondary{background:var(--surface-2);color:var(--ink)}
+.input{min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 12px;display:flex;align-items:center;gap:8px;color:var(--muted)}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:500}
+/* States */
+.empty{text-align:center;padding:48px 24px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.skeleton{background:linear-gradient(90deg,var(--surface-2),var(--line),var(--surface-2));border-radius:8px;height:16px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></symbol>
+  <symbol id="library" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></symbol>
+  <symbol id="cart" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<h1 style="font-size:30px;margin-bottom:4px">FEATURE NAME</h1>
+<p style="margin-bottom:28px;color:#4b5563">One line on what this screen does. Sample data from the mockup skill.</p>
+
+<p class="label">Phone · light and dark</p>
+<div class="board">
+  <div class="frame phone">
+    <div class="head">SharedPlate<span class="avatar">A</span></div>
+    <div class="main">
+      <div class="line" style="gap:8px;overflow:hidden"><span class="chip on">All</span><span class="chip">Breakfast</span><span class="chip">Lunch</span><span class="chip">Dinner</span></div>
+      <div class="banner">Nut-free is on: 1 recipe flagged</div>
+      <div class="card recipe"><div class="thumb"><svg aria-hidden="true"><use href="#book"/></svg></div><div class="body"><b>Red Lentil Soup</b><div class="line small muted">35 min <span class="pill easy">easy</span></div><span class="small muted">Alex Sample</span></div></div>
+      <div class="card recipe"><div class="thumb"><svg aria-hidden="true"><use href="#book"/></svg></div><div class="body"><b>Peanut Noodles</b><div class="line small muted">15 min <span class="pill warn">Contains peanut</span></div><span class="small muted">Sam Sample</span></div></div>
+      <div class="card recipe"><div class="thumb"><svg aria-hidden="true"><use href="#book"/></svg></div><div class="body"><b>Slow-Baked Mushroom and Spinach Lasagna</b><div class="line small muted">100 min <span class="pill hard">hard</span></div><span class="small muted">Alex Sample</span></div></div>
+    </div>
+    <span class="fab" role="img" aria-label="Add recipe"><svg aria-hidden="true"><use href="#plus"/></svg></span>
+    <nav class="tabs"><div><span class="tab on"><svg aria-hidden="true"><use href="#book"/></svg>Recipes</span><span class="tab"><svg aria-hidden="true"><use href="#library"/></svg>Library</span><span class="tab"><svg aria-hidden="true"><use href="#cart"/></svg>Shopping</span><span class="tab"><svg aria-hidden="true"><use href="#calendar"/></svg>Planner</span></div></nav>
+  </div>
+
+  <div class="frame phone dark">
+    <div class="head">SharedPlate<span class="avatar">A</span></div>
+    <div class="main">
+      <div class="card empty"><svg aria-hidden="true" style="width:48px;height:48px"><use href="#book"/></svg><b>No recipes yet</b><span class="small muted">Add your first recipe and share it with your household.</span><span class="btn">Add First Recipe</span></div>
+      <div class="card"><div class="skeleton" style="width:60%"></div><div class="skeleton" style="width:85%;margin-top:12px"></div></div>
+      <div class="card"><b>Couldn’t load recipes</b><p class="small muted">Check your connection and try again.</p><span class="btn secondary" style="margin-top:12px">Try again</span></div>
+    </div>
+    <nav class="tabs"><div><span class="tab on"><svg aria-hidden="true"><use href="#book"/></svg>Recipes</span><span class="tab"><svg aria-hidden="true"><use href="#library"/></svg>Library</span><span class="tab"><svg aria-hidden="true"><use href="#cart"/></svg>Shopping</span><span class="tab"><svg aria-hidden="true"><use href="#calendar"/></svg>Planner</span></div></nav>
+  </div>
+</div>
+
+<p class="label">Tablet and desktop: use .tablet / .desktop frames with the same .head, .main and .tabs</p>
+</body>
+</html>
