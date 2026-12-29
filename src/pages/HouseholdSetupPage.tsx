@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Navigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store'
 import { setHousehold } from '../store/householdSlice'
 import { showToast } from '../store/uiSlice'
@@ -9,6 +10,7 @@ type SetupMode = 'choose' | 'create' | 'join'
 export default function HouseholdSetupPage() {
   const dispatch = useAppDispatch()
   const { user } = useAppSelector((state) => state.auth)
+  const { household: currentHousehold } = useAppSelector((state) => state.household)
   const [mode, setMode] = useState<SetupMode>('choose')
   const [householdName, setHouseholdName] = useState('')
   const [inviteCode, setInviteCode] = useState('')
@@ -68,6 +70,9 @@ export default function HouseholdSetupPage() {
       setLoading(false)
     }
   }
+
+  // Already in a household, including right after creating or joining one
+  if (currentHousehold) return <Navigate to="/" replace />
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex flex-col">

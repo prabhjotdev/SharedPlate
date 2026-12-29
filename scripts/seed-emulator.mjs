@@ -82,7 +82,6 @@ meals.forEach(([recipeId, recipeTitle, offset]) => {
 });
 people.forEach((p) => {
   docs[`allowedUsers/${p.email}`] = { email: p.email, displayName: p.displayName, uid: p.uid, createdAt: now };
-  // The rules deny reading a preference that doesn't exist yet, which crashes the Firestore listener.
   docs[`userDietaryPreferences/${householdId}_${p.uid}`] = { activeDietaryFilterId: null, householdId, userId: p.uid, updatedAt: now };
 });
 libraryRecipes.forEach((r, i) => {
