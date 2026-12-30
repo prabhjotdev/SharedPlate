@@ -1,5 +1,4 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
-import { useAppSelector } from './store'
 
 // Pages
 import LoginPage from './pages/LoginPage'
@@ -19,47 +18,10 @@ import ShoppingTrip from './components/shopping/ShoppingTrip'
 // Components
 import Layout from './components/layout/Layout'
 import AuthProvider from './components/auth/AuthProvider'
+import { HouseholdLoaded, HouseholdRoute, ProtectedRoute } from './components/auth/RouteGuards'
 import HouseholdProvider from './components/household/HouseholdProvider'
 import ThemeProvider from './components/theme/ThemeProvider'
 import Toast from './components/common/Toast'
-
-// Protected Route wrapper - requires authentication
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isAllowed, loading } = useAppSelector((state) => state.auth)
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
-      </div>
-    )
-  }
-
-  if (!isAuthenticated || !isAllowed) {
-    return <Navigate to="/login" replace />
-  }
-
-  return <>{children}</>
-}
-
-// Household Route wrapper - requires household membership
-function HouseholdRoute({ children }: { children: React.ReactNode }) {
-  const { household, loading } = useAppSelector((state) => state.household)
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
-      </div>
-    )
-  }
-
-  if (!household) {
-    return <Navigate to="/household-setup" replace />
-  }
-
-  return <>{children}</>
-}
 
 function App() {
   return (
@@ -75,7 +37,9 @@ function App() {
               path="/household-setup"
               element={
                 <ProtectedRoute>
-                  <HouseholdSetupPage />
+                  <HouseholdLoaded>
+                    <HouseholdSetupPage />
+                  </HouseholdLoaded>
                 </ProtectedRoute>
               }
             />

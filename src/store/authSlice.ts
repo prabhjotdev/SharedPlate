@@ -8,6 +8,7 @@ const initialState: AuthState = {
   isAllowed: false,
   loading: true,
   error: null,
+  attempt: 0,
 };
 
 const authSlice = createSlice({
@@ -17,17 +18,23 @@ const authSlice = createSlice({
     setUser: (state, action: PayloadAction<User | null>) => {
       state.user = action.payload;
       state.isAuthenticated = !!action.payload;
-      state.loading = false;
+      state.isAllowed = false;
+      state.error = null;
+      // A signed-in user still has to be verified: setAllowed or setError ends the wait
+      state.loading = !!action.payload;
     },
     setAllowed: (state, action: PayloadAction<boolean>) => {
       state.isAllowed = action.payload;
-    },
-    setLoading: (state, action: PayloadAction<boolean>) => {
-      state.loading = action.payload;
+      state.loading = false;
     },
     setError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload;
       state.loading = false;
+    },
+    retryAuth: (state) => {
+      state.attempt += 1;
+      state.loading = true;
+      state.error = null;
     },
     logout: (state) => {
       state.user = null;
@@ -39,5 +46,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { setUser, setAllowed, setLoading, setError, logout } = authSlice.actions;
+export const { setUser, setAllowed, setError, retryAuth, logout } = authSlice.actions;
 export default authSlice.reducer;
