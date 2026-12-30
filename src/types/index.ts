@@ -73,6 +73,8 @@ export interface LibraryRecipe {
   prepTime?: number; // in minutes
   cookTime?: number; // in minutes
   difficulty?: Difficulty;
+  householdId?: string; // Only on recipes in the household's own part of the library
+  source?: 'ai';
 }
 
 // Auth Types
@@ -105,6 +107,9 @@ export interface LibraryState {
   items: LibraryRecipe[];
   loading: boolean;
   error: string | null;
+  tab: 'everyone' | 'household';
+  householdItems: LibraryRecipe[];
+  householdStatus: 'loading' | 'ready' | 'error';
   selectedCategory: string; // a default category, a custom category's id, or 'all'
 }
 

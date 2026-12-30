@@ -3,24 +3,31 @@ import { auth } from '../services/firebase'
 import { useAppSelector, useAppDispatch } from '../store'
 import { showToast } from '../store/uiSlice'
 import { useState } from 'react'
+import { removeHouseholdRecipe } from '../services/householdLibraryService'
 import { addLibraryRecipe } from '../services/recipeService'
 import { DEFAULT_RECIPE_CATEGORIES } from '../hooks/useRecipeCategories'
+import AiPill from '../components/ai/AiPill'
 import DietaryWarning from '../components/recipes/DietaryWarning'
 import RecipeMeta from '../components/recipes/RecipeMeta'
+import ConfirmSheet from '../components/ui/ConfirmSheet'
 
 export default function LibraryViewPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
-  const { items } = useAppSelector((state) => state.library)
+  const { items, householdItems } = useAppSelector((state) => state.library)
   const { items: myRecipes } = useAppSelector((state) => state.recipes)
   const { household } = useAppSelector((state) => state.household)
   const [adding, setAdding] = useState(false)
 
-  const recipe = items.find((r) => r.id === id)
+  const recipe = [...items, ...householdItems].find((r) => r.id === id)
+  const [removing, setRemoving] = useState<'asking' | 'busy' | null>(null)
 
   // Check if this recipe has already been added to my recipes
   const alreadyAdded = myRecipes.some((r) => r.copiedFromLibrary === id)
+
+  // The recipe leaves the live list just before this page does
+  if (!recipe && removing) return null
 
   if (!recipe) {
     return (
@@ -53,6 +60,19 @@ export default function LibraryViewPage() {
     }
   }
 
+  const handleRemove = async () => {
+    setRemoving('busy')
+    try {
+      await removeHouseholdRecipe(recipe.id)
+      dispatch(showToast({ message: 'Removed from Library', type: 'success' }))
+      navigate('/library', { replace: true })
+    } catch (error) {
+      console.error('Failed to remove recipe:', error)
+      dispatch(showToast({ message: 'Failed to remove recipe', type: 'error' }))
+      setRemoving(null)
+    }
+  }
+
   const category = DEFAULT_RECIPE_CATEGORIES.find((c) => c.id === recipe.category)?.name ?? recipe.category
 
   return (
@@ -69,6 +89,11 @@ export default function LibraryViewPage() {
       {/* Content */}
       <div className="px-4 pt-5">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{recipe.title}</h1>
+        {recipe.source === 'ai' && (
+          <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">
+            <AiPill /> Not tested. Check amounts, times and meat temperatures.
+          </p>
+        )}
 
         <DietaryWarning ingredients={recipe.ingredients} className="mb-2" />
 
@@ -94,7 +119,27 @@ export default function LibraryViewPage() {
           </h2>
           <div className="text-lg leading-relaxed whitespace-pre-line text-gray-900 dark:text-gray-100">{recipe.steps}</div>
         </section>
+
+        {recipe.householdId && (
+          <button
+            onClick={() => setRemoving('asking')}
+            className="w-full min-h-[48px] mt-6 font-semibold text-red-700 dark:text-red-300"
+          >
+            Remove from Library
+          </button>
+        )}
       </div>
+
+      {removing === 'asking' && (
+        <ConfirmSheet
+          title={`Remove ${recipe.title}?`}
+          description="It will be gone from the Library for everyone in your household. Copies in My Recipes stay."
+          confirmLabel="Remove"
+          destructive
+          onConfirm={handleRemove}
+          onCancel={() => setRemoving(null)}
+        />
+      )}
 
       {/* Sticky Add Button */}
       <div className="fixed bottom-16 left-0 right-0 bg-white dark:bg-gray-800 p-4 border-t border-gray-200 dark:border-gray-700 shadow-lg">

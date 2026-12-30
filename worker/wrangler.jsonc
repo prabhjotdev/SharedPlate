@@ -1,0 +1,12 @@
+{
+  // The small server behind "Ask AI". Setup steps are in README.md.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sharedplate-ai",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Keep the values entered in the Cloudflare dashboard when a new version goes out
+  "keep_vars": true,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "DailyLimiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DailyLimiter"] }]
+}

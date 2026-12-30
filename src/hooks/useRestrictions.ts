@@ -40,6 +40,11 @@ export function useRestrictions() {
       ingredients: personal[member.uid],
     }))
 
+  // Which old filter someone else uses is private, so any they haven't settled may be theirs
+  const othersFilters = oldFilters.filter(
+    (filter) => filter !== oldFilter && members.some(({ uid: id }) => id !== uid && !filter.handledBy.includes(id))
+  )
+
   return {
     status,
     household,
@@ -47,6 +52,16 @@ export function useRestrictions() {
     others,
     unsettledFilters,
     hasAny: household.length > 0 || mine.length > 0 || (oldFilter?.blockedIngredients.length ?? 0) > 0,
+    /** Everything this person, or the whole household, avoids. */
+    listAvoided: (everyone: boolean): string[] => [
+      ...new Set([
+        ...household,
+        ...mine,
+        ...(oldFilter?.blockedIngredients ?? []),
+        ...(everyone ? others.flatMap((other) => other.ingredients) : []),
+        ...(everyone ? othersFilters.flatMap((filter) => filter.blockedIngredients) : []),
+      ]),
+    ],
     /** What this person avoids in a recipe. */
     check: (ingredients: string): Restriction[] => findRestricted(ingredients, { household, mine, oldFilter }),
     /** What other members avoid in a recipe, beyond the household list. */
@@ -57,5 +72,13 @@ export function useRestrictions() {
           ingredients: other.ingredients.filter((name) => !household.includes(name) && mentions(ingredients, name)),
         }))
         .filter((other) => other.ingredients.length > 0),
+    /** Old filters that someone else may still use and that a recipe doesn't fit. */
+    checkOthersFilters: (ingredients: string) =>
+      othersFilters
+        .map(({ name, blockedIngredients }) => ({
+          name,
+          ingredients: blockedIngredients.filter((blocked) => mentions(ingredients, blocked)),
+        }))
+        .filter((filter) => filter.ingredients.length > 0),
   }
 }

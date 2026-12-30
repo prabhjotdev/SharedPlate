@@ -35,6 +35,10 @@
 
 *Note: My Recipes flags recipes too, and can hide them.*
 
+## AI Recipes
+
+- [x] **Ask AI** - ChatGPT writes recipes that fit your restrictions; keep the ones you like in the household's part of the Library (needs the setup in `worker/README.md`)
+
 ## Meal Planning
 
 - [x] **Weekly Meal Planner** - The whole week on one screen; tap + to add a recipe to a day

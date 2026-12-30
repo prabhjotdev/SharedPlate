@@ -35,7 +35,7 @@ Private, mobile-first recipe app for a household: shared recipes, a curated libr
 `eslint-suppressions.json` records violations that predate these rules; only new ones fail. Never add to it. After fixing an old one, run `npx eslint . --prune-suppressions`.
 
 ## Layout
-`src/pages` (one per route, routes in `src/App.tsx`) · `src/components/<area>` and `src/components/ui` · `src/hooks` · `src/services` (Firebase client and one service per domain) · `src/store` (Redux slices) · `src/utils` (pure logic) · `src/types/index.ts` · `src/data` (library recipes: `.js` is what gets seeded, `.ts` is an unused copy) · `firestore.rules` + `firestore-tests/` · `scripts/` · `.claude/` (agents, skills, hooks).
+`src/pages` (one per route, routes in `src/App.tsx`) · `src/components/<area>` and `src/components/ui` · `src/hooks` · `src/services` (Firebase client and one service per domain) · `src/store` (Redux slices) · `src/utils` (pure logic) · `src/types/index.ts` · `src/data` (library recipes: `.js` is what gets seeded, `.ts` is an unused copy) · `firestore.rules` + `firestore-tests/` · `worker/` (Cloudflare server behind "Ask AI"; merging to main can deploy it, setup in its README) · `scripts/` · `.claude/` (agents, skills, hooks).
 
 ## Working style
 - Pipelines: `/ship-lite` (default) and `/ship` (big or sensitive features). Agents hand off through short files in `.pipeline/` (git-ignored); final reports go in `docs/reports/`.
