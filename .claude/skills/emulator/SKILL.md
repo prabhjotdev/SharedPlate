@@ -8,6 +8,6 @@ description: Start, seed, reset and stop the local Firebase emulator (project de
 - App against the emulator: `npm run dev:emu` (http://localhost:5173). Plain `npm run dev` uses the real project from `.env`.
 - One-shot (start → command → stop): `npx firebase emulators:exec --only firestore,auth --project demo-sharedplate "<command>"`. It can't run while `npm run emu` holds the ports.
 - In Playwright, sign in and then click through the app: loading an inner URL directly redirects to Home.
-- New accounts created in the emulator can't get in: `firestore.rules` has no create rule for `allowedUsers`. Use the seeded users.
+- New accounts work too: sign up in the app, then create a household or join "Sample Kitchen" with a code from Settings.
 - IPv6 "EAFNOSUPPORT ::1" warnings are harmless in the cloud container.
 - The project id starts with `demo-`, so it can never reach real Firebase. Never pass another `--project`.

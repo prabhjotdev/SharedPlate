@@ -25,58 +25,92 @@ service cloud.firestore {
       return isHouseholdMember(resource.data.householdId);
     }
 
+    // An update must leave the document in the household it belongs to
+    function keepsHousehold() {
+      return request.resource.data.householdId == resource.data.householdId;
+    }
+
+    // A non-member adds only themselves, using an unused invite code for this household
+    function isJoiningWithCode(householdId) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let invite = get(/databases/$(database)/documents/inviteCodes/$(after.joinedWith.code)).data;
+      let count = before.members.size();
+      return after.diff(before).affectedKeys().hasOnly(['members', 'memberUids', 'joinedWith']) &&
+        // Ties the code to this user, so a code left by an earlier join can't be reused
+        after.joinedWith.uid == request.auth.uid &&
+        invite.householdId == householdId &&
+        invite.used == false &&
+        after.memberUids == before.memberUids.concat([request.auth.uid]) &&
+        after.members.size() == count + 1 &&
+        after.members[0:count] == before.members &&
+        after.members[count].uid == request.auth.uid &&
+        after.members[count].role == 'member';
+    }
+
     // Households collection
     match /households/{householdId} {
-      // Users need to read all households to find their own (or use query)
-      allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
-      allow update, delete: if isAuthenticated() &&
+      // Members only: queries must filter on memberUids
+      allow read: if isAuthenticated() &&
+        request.auth.uid in resource.data.memberUids;
+      allow create: if isAuthenticated() &&
+        request.resource.data.memberUids == [request.auth.uid];
+      allow update: if isAuthenticated() &&
+        (request.auth.uid in resource.data.memberUids || isJoiningWithCode(householdId));
+      allow delete: if isAuthenticated() &&
         request.auth.uid in resource.data.memberUids;
     }
 
     // Invite codes collection
-    // Read: anyone can validate a code (needed for joining)
-    // Create: only household members can create codes for their household
-    // Update/Delete: only household members
+    // The document ID is the code itself.
+    // Get: anyone who knows the code (needed for joining)
+    // List/Create/Update/Delete: only household members
     match /inviteCodes/{codeId} {
-      allow read: if isAuthenticated();
+      allow get: if isAuthenticated();
+      allow list: if isAuthenticated() && belongsToUserHousehold();
       allow create: if isAuthenticated() && isHouseholdMember(request.resource.data.householdId);
-      allow update, delete: if isAuthenticated() && belongsToUserHousehold();
+      allow update: if isAuthenticated() && belongsToUserHousehold() && keepsHousehold();
+      allow delete: if isAuthenticated() && belongsToUserHousehold();
     }
 
     // Shared recipes collection
     match /sharedRecipes/{recipeId} {
       allow read: if isAuthenticated() && belongsToUserHousehold();
       allow create: if isAuthenticated() && isCreatingForOwnHousehold();
-      allow update, delete: if isAuthenticated() && belongsToUserHousehold();
+      allow update: if isAuthenticated() && belongsToUserHousehold() && keepsHousehold();
+      allow delete: if isAuthenticated() && belongsToUserHousehold();
     }
 
     // Shopping items collection
     match /shoppingItems/{itemId} {
       allow read: if isAuthenticated() && belongsToUserHousehold();
       allow create: if isAuthenticated() && isCreatingForOwnHousehold();
-      allow update, delete: if isAuthenticated() && belongsToUserHousehold();
+      allow update: if isAuthenticated() && belongsToUserHousehold() && keepsHousehold();
+      allow delete: if isAuthenticated() && belongsToUserHousehold();
     }
 
     // Shopping categories collection (custom categories)
     match /shoppingCategories/{categoryId} {
       allow read: if isAuthenticated() && belongsToUserHousehold();
       allow create: if isAuthenticated() && isCreatingForOwnHousehold();
-      allow update, delete: if isAuthenticated() && belongsToUserHousehold();
+      allow update: if isAuthenticated() && belongsToUserHousehold() && keepsHousehold();
+      allow delete: if isAuthenticated() && belongsToUserHousehold();
     }
 
     // Dietary filters collection (ingredients to avoid)
     match /dietaryFilters/{filterId} {
       allow read: if isAuthenticated() && belongsToUserHousehold();
       allow create: if isAuthenticated() && isCreatingForOwnHousehold();
-      allow update, delete: if isAuthenticated() && belongsToUserHousehold();
+      allow update: if isAuthenticated() && belongsToUserHousehold() && keepsHousehold();
+      allow delete: if isAuthenticated() && belongsToUserHousehold();
     }
 
     // User dietary preferences (active filter selection - syncs across devices)
     match /userDietaryPreferences/{prefId} {
       // Users can only read/write their own preferences
-      allow read: if isAuthenticated() &&
-        resource.data.userId == request.auth.uid;
+      // (resource is null until a preference is first saved)
+      allow get: if isAuthenticated() &&
+        (resource == null || resource.data.userId == request.auth.uid);
       allow create: if isAuthenticated() &&
         request.resource.data.userId == request.auth.uid;
       allow update: if isAuthenticated() &&
@@ -100,9 +134,11 @@ service cloud.firestore {
       allow delete: if isAuthenticated() && belongsToUserHousehold();
     }
 
-    // Allowed users collection (for email allowlist)
+    // Allowed users collection (sign-up is open: each user registers their own email)
     match /allowedUsers/{email} {
-      allow read: if isAuthenticated();
+      allow get: if isAuthenticated() && request.auth.token.email == email;
+      allow create: if isAuthenticated() && request.auth.token.email == email &&
+        request.resource.data.uid == request.auth.uid;
     }
 
     // Library recipes collection (public recipe library)

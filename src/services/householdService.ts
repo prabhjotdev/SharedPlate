@@ -11,18 +11,17 @@ import {
   Timestamp,
   arrayUnion,
   arrayRemove,
+  limit,
 } from 'firebase/firestore'
+import type { QueryDocumentSnapshot } from 'firebase/firestore'
 import { db } from './firebase'
 import type { Household, HouseholdMember, InviteCode, MemberPermission, User } from '../types'
 
 // Generate a random 6-character invite code
 function generateCode(): string {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789' // Avoid confusing chars like 0/O, 1/I/L
-  let code = ''
-  for (let i = 0; i < 6; i++) {
-    code += chars.charAt(Math.floor(Math.random() * chars.length))
-  }
-  return code
+  const random = crypto.getRandomValues(new Uint8Array(6))
+  return Array.from(random, (n) => chars.charAt(n % chars.length)).join('')
 }
 
 // Create a new household
@@ -58,18 +57,10 @@ export async function createHousehold(name: string, user: User): Promise<Househo
   return { id: householdRef.id, ...household }
 }
 
-// Get household by ID
-export async function getHousehold(householdId: string): Promise<Household | null> {
-  const householdRef = doc(db, 'households', householdId)
-  const householdSnap = await getDoc(householdRef)
-
-  if (!householdSnap.exists()) {
-    return null
-  }
-
-  const data = householdSnap.data()
+function toHousehold(snap: QueryDocumentSnapshot): Household {
+  const data = snap.data()
   return {
-    id: householdSnap.id,
+    id: snap.id,
     name: data.name,
     createdBy: data.createdBy,
     createdAt: data.createdAt?.toDate() || new Date(),
@@ -80,36 +71,32 @@ export async function getHousehold(householdId: string): Promise<Household | nul
   }
 }
 
-// Find household for a user (by their uid)
-export async function findUserHousehold(uid: string): Promise<Household | null> {
-  const householdsRef = collection(db, 'households')
-  const q = query(householdsRef)
-  const snapshot = await getDocs(q)
+// Get household by ID
+export async function getHousehold(householdId: string): Promise<Household | null> {
+  const householdRef = doc(db, 'households', householdId)
+  const householdSnap = await getDoc(householdRef)
 
-  for (const docSnap of snapshot.docs) {
-    const data = docSnap.data()
-    const isMember = data.members?.some((m: HouseholdMember) => m.uid === uid)
-    if (isMember) {
-      return {
-        id: docSnap.id,
-        name: data.name,
-        createdBy: data.createdBy,
-        createdAt: data.createdAt?.toDate() || new Date(),
-        members: data.members.map((m: HouseholdMember & { joinedAt: Timestamp }) => ({
-          ...m,
-          joinedAt: m.joinedAt?.toDate?.() || new Date(),
-        })),
-      }
-    }
+  if (!householdSnap.exists()) {
+    return null
   }
 
-  return null
+  return toHousehold(householdSnap)
+}
+
+// Find household for a user (by their uid)
+export async function findUserHousehold(uid: string): Promise<Household | null> {
+  // The rules only allow reading your own households, so the query must filter on memberUids
+  const q = query(collection(db, 'households'), where('memberUids', 'array-contains', uid), limit(1))
+  const snapshot = await getDocs(q)
+
+  return snapshot.empty ? null : toHousehold(snapshot.docs[0])
 }
 
 // Generate an invite code
 export async function createInviteCode(householdId: string, householdName: string, createdBy: string): Promise<InviteCode> {
   const code = generateCode()
-  const codeRef = doc(collection(db, 'inviteCodes'))
+  // The code is the document ID: the rules let people look up a code they know, not search for codes
+  const codeRef = doc(db, 'inviteCodes', code)
 
   const inviteCode: Omit<InviteCode, 'id'> = {
     code,
@@ -132,15 +119,14 @@ export async function createInviteCode(householdId: string, householdName: strin
 
 // Validate and get invite code
 export async function validateInviteCode(code: string): Promise<InviteCode | null> {
-  const codesRef = collection(db, 'inviteCodes')
-  const q = query(codesRef, where('code', '==', code.toUpperCase()), where('used', '==', false))
-  const snapshot = await getDocs(q)
+  const id = code.trim().toUpperCase()
+  if (!/^[A-Z0-9]+$/.test(id)) return null
 
-  if (snapshot.empty) {
+  const docSnap = await getDoc(doc(db, 'inviteCodes', id))
+  if (!docSnap.exists() || docSnap.data().used) {
     return null
   }
 
-  const docSnap = snapshot.docs[0]
   const data = docSnap.data()
 
   // Invite codes never expire - no expiration check needed
@@ -185,6 +171,7 @@ export async function joinHouseholdWithCode(code: string, user: User): Promise<H
   await updateDoc(householdRef, {
     members: arrayUnion(newMember),
     memberUids: arrayUnion(user.uid), // For security rules membership check
+    joinedWith: { uid: user.uid, code: inviteCode.code }, // Proves to the rules that this user has a valid code
   })
 
   // Mark invite code as used (optional - you might want to allow multiple uses)

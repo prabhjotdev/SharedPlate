@@ -43,7 +43,7 @@ npm run build
 ## Features
 
 ### Core Features
-- **Authentication**: Email/password + Google OAuth (invite-only via allowlist)
+- **Authentication**: Email/password + Google OAuth (open sign-up; household data is private to its members)
 - **Household System**: Create/join households with invite codes
 - **Shared Recipes**: Create, view, edit, delete recipes in a shared collection
 - **Recipe Library**: Browse curated recipes by category
