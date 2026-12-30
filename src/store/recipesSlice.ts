@@ -16,6 +16,7 @@ const recipesSlice = createSlice({
     setRecipes: (state, action: PayloadAction<SharedRecipe[]>) => {
       state.items = action.payload;
       state.loading = false;
+      state.error = null;
     },
     addRecipe: (state, action: PayloadAction<SharedRecipe>) => {
       state.items = [action.payload, ...state.items.filter(r => r.id !== action.payload.id)];

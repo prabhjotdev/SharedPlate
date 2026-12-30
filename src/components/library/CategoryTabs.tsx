@@ -54,7 +54,7 @@ export default function CategoryTabs({
 
   return (
     <>
-      <div className="flex gap-2 overflow-x-auto pb-4 px-4 scrollbar-hide">
+      <div className="flex gap-2 overflow-x-auto lg:flex-wrap pb-4 -mx-4 px-4 lg:mx-0 lg:px-0 scrollbar-hide">
         {categories.map((category) => (
           <button
             key={category.value}

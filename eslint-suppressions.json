@@ -9,11 +9,6 @@
       "count": 1
     }
   },
-  "src/components/recipes/RecipeList.tsx": {
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/hooks/useDietaryFilters.ts": {
     "no-restricted-imports": {
       "count": 1
@@ -58,38 +53,8 @@
       "count": 1
     }
   },
-  "src/pages/LibraryPage.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
-  "src/pages/LibraryViewPage.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/pages/LoginPage.tsx": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/pages/MyRecipesPage.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
-    },
-    "react-hooks/preserve-manual-memoization": {
       "count": 1
     }
   },
