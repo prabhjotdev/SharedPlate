@@ -31,7 +31,7 @@
 - [ ] **Smart Ingredient Matching** - Fuzzy matching to handle variations (e.g., "milk" matches "whole milk", "skim milk" but not "coconut milk")
 - [x] **Restriction Settings Page** - Manage dietary profiles and custom restrictions in Settings
 - [x] **Per-User Preferences** - A household list plus one list per member, checked together
-- [ ] **Per-Person Planner** - Each member plans their own week; a meal can be for Everyone (mockup approved)
+- [x] **Per-Person Planner** - Each member plans their own week; a meal can be for Everyone
 
 *Note: My Recipes flags recipes too, and can hide them.*
 

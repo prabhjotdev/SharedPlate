@@ -145,8 +145,13 @@ service cloud.firestore {
     // Meal plan items collection (weekly meal planning)
     match /mealPlanItems/{itemId} {
       allow read: if isAuthenticated() && belongsToUserHousehold();
-      allow create: if isAuthenticated() && isCreatingForOwnHousehold();
-      allow delete: if isAuthenticated() && belongsToUserHousehold();
+      // forUserId is whose meal it is, or null for everyone. Without it, it is the adder's.
+      allow create: if isAuthenticated() && isCreatingForOwnHousehold() &&
+        request.resource.data.addedBy == request.auth.uid &&
+        request.resource.data.get('forUserId', null) in [null, request.auth.uid];
+      // Your own meals, and the ones for everyone
+      allow delete: if isAuthenticated() && belongsToUserHousehold() &&
+        resource.data.get('forUserId', resource.data.get('addedBy', null)) in [null, request.auth.uid];
     }
 
     // Allowed users collection (sign-up is open: each user registers their own email)

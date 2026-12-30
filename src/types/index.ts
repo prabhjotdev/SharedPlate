@@ -212,6 +212,8 @@ export interface MealPlanItem {
   mealSlot: MealSlot;
   householdId: string;
   addedBy: string;
+  /** Whose meal it is; null means everyone. Meals from before this existed belong to addedBy. */
+  forUserId?: string | null;
   createdAt: Date;
 }
 

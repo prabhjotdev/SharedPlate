@@ -36,6 +36,14 @@ export function formatWeekRange(days: string[]): string {
   return `${month(start)} ${start.getDate()} – ${endMonth}${end.getDate()}`
 }
 
+/** Whose meal it is, or null when it is for everyone. */
+export const mealOwner = (meal: Pick<MealPlanItem, 'addedBy' | 'forUserId'>): string | null =>
+  meal.forUserId === undefined ? meal.addedBy : meal.forUserId
+
+/** One person's plan: their own meals and the ones for everyone. */
+export const getMealsFor = (items: MealPlanItem[], uid: string): MealPlanItem[] =>
+  items.filter((item) => [uid, null].includes(mealOwner(item)))
+
 /** A day's meals from breakfast to snack. */
 export function getMealsForDay(items: MealPlanItem[], day: string): MealPlanItem[] {
   return MEAL_SLOTS.flatMap(({ id }) => items.filter((item) => item.date === day && item.mealSlot === id))

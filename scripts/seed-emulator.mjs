@@ -84,9 +84,10 @@ const shopping = [['Red lentils', '500 g', 'pantry', false], ['Spinach', '1 bag'
 shopping.forEach(([name, quantity, category, isChecked], i) => {
   docs[`shoppingItems/item-${i}`] = { name, quantity, category, isChecked, isFavorite: i === 2, addedBy: 'alex', addedByName: 'Alex Sample', householdId, ...stamp };
 });
-const meals = [['lentil-soup', 'Red Lentil Soup', 0], ['peanut-noodles', 'Peanut Noodles', 1]];
-meals.forEach(([recipeId, recipeTitle, offset]) => {
-  docs[`mealPlanItems/meal-${offset}`] = { recipeId, recipeTitle, date: day(offset), mealSlot: 'dinner', householdId, addedBy: 'alex', createdAt: now };
+// Tonight's is for everyone; tomorrow's is from before meals had an owner, so it is Sam's, who added it
+const meals = [['lentil-soup', 'Red Lentil Soup', 0, { addedBy: 'alex', forUserId: null }], ['peanut-noodles', 'Peanut Noodles', 1, { addedBy: 'sam' }]];
+meals.forEach(([recipeId, recipeTitle, offset, who]) => {
+  docs[`mealPlanItems/meal-${offset}`] = { recipeId, recipeTitle, date: day(offset), mealSlot: 'dinner', householdId, ...who, createdAt: now };
 });
 people.forEach((p) => {
   docs[`allowedUsers/${p.email}`] = { email: p.email, displayName: p.displayName, uid: p.uid, createdAt: now };

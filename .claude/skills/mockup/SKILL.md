@@ -10,7 +10,7 @@ description: Build SharedPlate mockups from the shared kit so they match the rea
    - Recipes: Red Lentil Soup (easy, 35 min, serves 4, favourite, by Alex) · Peanut Noodles (easy, 15 min, serves 2, by Sam) · Slow-Baked Mushroom and Spinach Lasagna (hard, 100 min, serves 6, by Alex; a deliberately long title).
    - Banana Oat Muffins (easy, 30 min, serves 6, by Alex).
    - Restrictions: sugar for the household, banana for Alex. Old filter "Nut-free" (peanut, almond) is not moved to a list yet and is on for Sam.
-   - Shopping: Red lentils 500 g, Spinach 1 bag, Milk 2 L (checked, favourite). Planner: Red Lentil Soup today, Peanut Noodles tomorrow.
+   - Shopping: Red lentils 500 g, Spinach 1 bag, Milk 2 L (checked, favourite). Planner: Red Lentil Soup today for everyone, Peanut Noodles tomorrow for Sam.
 5. Use simple stroke SVG icons (24px viewBox, 2px stroke), not emoji.
 6. Run `npx --yes impeccable@4.13.20 detect .pipeline/mockup/` and fix what it finds.
 7. The lead publishes it; never publish yourself.

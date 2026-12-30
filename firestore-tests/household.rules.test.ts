@@ -46,18 +46,47 @@ const SHARED = [
 describe.each(SHARED)('%s', (name) => {
   it('members read, create and delete', async () => {
     await assertSucceeds(getDoc(doc(as('sam'), `${name}/x1`)))
-    await assertSucceeds(setDoc(doc(as('sam'), `${name}/x2`), { householdId: 'h1' }))
+    await assertSucceeds(setDoc(doc(as('sam'), `${name}/x2`), { householdId: 'h1', addedBy: 'sam' }))
     await assertSucceeds(deleteDoc(doc(as('sam'), `${name}/x1`)))
   })
 
   it('strangers cannot read, create or delete', async () => {
     await assertFails(getDoc(doc(as('stranger'), `${name}/x1`)))
-    await assertFails(setDoc(doc(as('stranger'), `${name}/x2`), { householdId: 'h1' }))
+    await assertFails(setDoc(doc(as('stranger'), `${name}/x2`), { householdId: 'h1', addedBy: 'stranger' }))
     await assertFails(deleteDoc(doc(as('stranger'), `${name}/x1`)))
   })
 
   it('signed-out visitors read nothing', async () => {
     await assertFails(getDoc(doc(signedOut(), `${name}/x1`)))
+  })
+})
+
+describe('mealPlanItems', () => {
+  const add = (uid: string, id: string, meal: object) =>
+    setDoc(doc(as(uid), `mealPlanItems/${id}`), { householdId: 'h1', addedBy: uid, ...meal })
+  const remove = (uid: string, id: string) => deleteDoc(doc(as(uid), `mealPlanItems/${id}`))
+
+  it('members plan for themselves or everyone, not for someone else', async () => {
+    await assertSucceeds(add('sam', 'mine', { forUserId: 'sam' }))
+    await assertSucceeds(add('sam', 'shared', { forUserId: null }))
+    await assertFails(add('sam', 'theirs', { forUserId: 'alex' }))
+    await assertFails(add('sam', 'posing', { addedBy: 'alex' }))
+  })
+
+  it('members remove their own and shared meals only', async () => {
+    await add('alex', 'own', { forUserId: 'alex' })
+    await add('alex', 'shared', { forUserId: null })
+    await add('alex', 'older', {})
+    await assertFails(remove('sam', 'own'))
+    await assertFails(remove('sam', 'older'))
+    await assertSucceeds(remove('sam', 'shared'))
+    await assertSucceeds(remove('alex', 'own'))
+    await assertSucceeds(remove('alex', 'older'))
+  })
+
+  it('nobody turns a meal into someone else’s', async () => {
+    await add('alex', 'own', { forUserId: 'alex' })
+    await assertFails(updateDoc(doc(as('sam'), 'mealPlanItems/own'), { forUserId: null }))
   })
 })
 

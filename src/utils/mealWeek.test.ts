@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { formatWeekRange, getMealsForDay, getWeekDays, toLocalDay } from './mealWeek'
+import { formatWeekRange, getMealsFor, getMealsForDay, getWeekDays, toLocalDay } from './mealWeek'
 import type { MealPlanItem } from '../types'
 
 afterEach(() => {
@@ -47,4 +47,13 @@ it('lists a day’s meals in meal order', () => {
     meal('salad', '2026-12-30', 'dinner'), meal('other day', '2026-12-31', 'lunch'),
   ]
   expect(getMealsForDay(items, '2026-12-30').map((m) => m.id)).toEqual(['eggs', 'soup', 'salad'])
+})
+
+it('gives each person their own meals, the shared ones, and older ones they added', () => {
+  const items = [
+    { id: 'alex only', addedBy: 'alex', forUserId: 'alex' }, { id: 'everyone', addedBy: 'sam', forUserId: null },
+    { id: 'older', addedBy: 'sam' }, { id: 'sam only', addedBy: 'sam', forUserId: 'sam' },
+  ] as MealPlanItem[]
+  expect(getMealsFor(items, 'alex').map((m) => m.id)).toEqual(['alex only', 'everyone'])
+  expect(getMealsFor(items, 'sam').map((m) => m.id)).toEqual(['everyone', 'older', 'sam only'])
 })

@@ -3,6 +3,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   query,
   serverTimestamp,
@@ -43,6 +44,13 @@ export function subscribeToMealPlan(
       onError()
     }
   )
+}
+
+export async function fetchMealsOn(householdId: string, date: string): Promise<MealPlanItem[]> {
+  const snapshot = await getDocs(
+    query(collection(db, 'mealPlanItems'), where('householdId', '==', householdId), where('date', '==', date))
+  )
+  return snapshot.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() })) as MealPlanItem[]
 }
 
 export async function addMealPlanItem(item: Omit<MealPlanItem, 'id' | 'createdAt'>): Promise<void> {

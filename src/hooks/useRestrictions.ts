@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useAppDispatch, useAppSelector } from '../store'
 import { restrictionsFailed, restrictionsLoading, setRestrictions } from '../store/restrictionsSlice'
 import { subscribeToRestrictions } from '../services/restrictionService'
+import { memberName } from '../utils/members'
 import { findRestricted, mentions, type Restriction } from '../utils/restrictions'
 
 /** Keeps the household's restrictions live. Used once, around the whole app. */
@@ -35,7 +36,7 @@ export function useRestrictions() {
     .filter((member) => member.uid !== uid && personal[member.uid]?.length > 0)
     .map((member) => ({
       uid: member.uid,
-      name: member.displayName || member.email.split('@')[0],
+      name: memberName(member),
       ingredients: personal[member.uid],
     }))
 
