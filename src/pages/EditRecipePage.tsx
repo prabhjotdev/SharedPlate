@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { doc, updateDoc, serverTimestamp } from 'firebase/firestore'
-import { db } from '../services/firebase'
 import { useAppSelector, useAppDispatch } from '../store'
 import { showToast } from '../store/uiSlice'
+import { updateRecipe } from '../store/recipesSlice'
+import { saveRecipeChanges, type RecipeFormData } from '../services/recipeService'
 import RecipeForm from '../components/recipes/RecipeForm'
-import type { Difficulty } from '../types'
 
 export default function EditRecipePage() {
   const { id } = useParams<{ id: string }>()
@@ -27,34 +26,15 @@ export default function EditRecipePage() {
     )
   }
 
-  const handleSave = async (data: {
-    title: string
-    ingredients: string
-    steps: string
-    notes: string
-    servings: number
-    prepTime: number | null
-    cookTime: number | null
-    difficulty: Difficulty | null
-    category: string | null
-  }) => {
+  const handleSave = async (data: RecipeFormData) => {
     setSaving(true)
     try {
-      await updateDoc(doc(db, 'sharedRecipes', recipe.id), {
-        title: data.title,
-        ingredients: data.ingredients,
-        steps: data.steps,
-        notes: data.notes,
-        servings: data.servings,
-        prepTime: data.prepTime,
-        cookTime: data.cookTime,
-        difficulty: data.difficulty,
-        category: data.category,
-        updatedAt: serverTimestamp(),
-      })
+      const updates = await saveRecipeChanges(recipe.id, data)
+      // Show the new version, and check its new ingredients for dietary warnings, right away
+      dispatch(updateRecipe({ id: recipe.id, updates }))
       dispatch(showToast({ message: 'Recipe updated!', type: 'success' }))
       navigate(`/recipe/${recipe.id}`)
-    } catch (error) {
+    } catch {
       dispatch(showToast({ message: 'Failed to update recipe', type: 'error' }))
     } finally {
       setSaving(false)

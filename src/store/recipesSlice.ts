@@ -17,6 +17,9 @@ const recipesSlice = createSlice({
       state.items = action.payload;
       state.loading = false;
     },
+    addRecipe: (state, action: PayloadAction<SharedRecipe>) => {
+      state.items = [action.payload, ...state.items.filter(r => r.id !== action.payload.id)];
+    },
     updateRecipe: (state, action: PayloadAction<{ id: string; updates: Partial<SharedRecipe> }>) => {
       const index = state.items.findIndex(r => r.id === action.payload.id);
       if (index !== -1) {
@@ -36,5 +39,5 @@ const recipesSlice = createSlice({
   },
 });
 
-export const { setRecipes, updateRecipe, setLoading, setError, setSearchQuery } = recipesSlice.actions;
+export const { setRecipes, addRecipe, updateRecipe, setLoading, setError, setSearchQuery } = recipesSlice.actions;
 export default recipesSlice.reducer;
