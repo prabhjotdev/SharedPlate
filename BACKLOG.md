@@ -36,7 +36,7 @@
 
 ## Meal Planning
 
-- [ ] **Weekly Meal Planner** - Drag and drop recipes to days of the week
+- [x] **Weekly Meal Planner** - The whole week on one screen; tap + to add a recipe to a day
 
 ## Shopping & Pantry
 

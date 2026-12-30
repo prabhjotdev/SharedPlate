@@ -90,24 +90,9 @@ export function ShoppingItemSkeleton() {
 // Meal planner day skeleton
 export function MealPlannerDaySkeleton() {
   return (
-    <div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden animate-fadeIn"
-      aria-label="Loading day"
-      role="status"
-    >
-      <div className="flex items-center gap-3 p-4">
-        {/* Day circle */}
-        <Skeleton className="w-12 h-12 rounded-full flex-shrink-0" />
-
-        {/* Day info */}
-        <div className="flex-1">
-          <Skeleton className="h-5 w-24 mb-1" />
-          <Skeleton className="h-3 w-32" />
-        </div>
-
-        {/* Chevron */}
-        <Skeleton className="w-5 h-5" />
-      </div>
+    <div className="flex items-center gap-3 h-[62px] px-3 border-b last:border-b-0 border-gray-200 dark:border-gray-700">
+      <div className="skeleton w-11 h-10 rounded-lg" />
+      <div className="skeleton h-4 w-40 rounded" />
     </div>
   )
 }
@@ -170,7 +155,11 @@ export function ShoppingListSkeleton({ count = 5 }: { count?: number }) {
 // Meal planner skeleton
 export function MealPlannerSkeleton({ count = 7 }: { count?: number }) {
   return (
-    <div className="space-y-3 p-4" role="status" aria-label="Loading meal planner">
+    <div
+      className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+      role="status"
+      aria-label="Loading meal planner"
+    >
       {Array.from({ length: count }).map((_, i) => (
         <MealPlannerDaySkeleton key={i} />
       ))}

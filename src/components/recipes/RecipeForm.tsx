@@ -88,7 +88,7 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Recipe name"
-          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
           required
         />
       </div>
@@ -111,7 +111,7 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
             onChange={(e) => setServings(Math.max(1, Math.min(20, parseInt(e.target.value) || 1)))}
             min="1"
             max="20"
-            className="w-20 p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-center text-lg font-semibold"
+            className="w-20 p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-center text-lg font-semibold"
             required
           />
           <button
@@ -138,7 +138,7 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
               onChange={(e) => setPrepTime(e.target.value)}
               placeholder="0"
               min="0"
-              className="w-full p-3 pr-16 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+              className="w-full p-3 pr-16 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 dark:text-gray-400">
               mins
@@ -156,7 +156,7 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
               onChange={(e) => setCookTime(e.target.value)}
               placeholder="0"
               min="0"
-              className="w-full p-3 pr-16 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+              className="w-full p-3 pr-16 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500 dark:text-gray-400">
               mins
@@ -196,7 +196,7 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
         >
           <option value="">Select a category</option>
           {allCategories.map((cat) => (
@@ -215,7 +215,7 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
           value={ingredients}
           onChange={(e) => setIngredients(e.target.value)}
           placeholder="Enter each ingredient on a new line..."
-          className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none min-h-[150px] resize-y bg-white dark:bg-gray-800 text-gray-900 dark:text-white ${
+          className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none min-h-[150px] resize-y bg-white dark:bg-gray-800 text-gray-900 dark:text-white ${
             blockedIngredientsFound.length > 0
               ? 'border-red-300 dark:border-red-700'
               : 'border-gray-300 dark:border-gray-600'
@@ -259,7 +259,7 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
           value={steps}
           onChange={(e) => setSteps(e.target.value)}
           placeholder="Enter each step on a new line..."
-          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none min-h-[200px] resize-y bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none min-h-[200px] resize-y bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
           required
         />
       </div>
@@ -272,14 +272,14 @@ export default function RecipeForm({ initialData, onSave, saving, isEdit }: Reci
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="Tips, variations, etc."
-          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent outline-none min-h-[100px] resize-y bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
+          className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none min-h-[100px] resize-y bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
         />
       </div>
 
       <button
         type="submit"
         disabled={!isValid || saving}
-        className="w-full bg-orange-500 text-white py-4 rounded-xl font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-primary-600 text-white py-4 rounded-xl font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {saving ? 'Saving...' : isEdit ? 'Save Changes' : 'Save Recipe'}
       </button>

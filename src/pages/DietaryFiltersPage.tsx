@@ -98,7 +98,7 @@ export default function DietaryFiltersPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 pb-8">
+    <div className="min-h-screen bg-warm-50 dark:bg-gray-900 pb-8">
       {/* Header */}
       <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 py-4">
         <div className="flex items-center gap-3">
@@ -115,18 +115,9 @@ export default function DietaryFiltersPage() {
       </div>
 
       <div className="p-4 space-y-4">
-        {/* Info Card */}
-        <div className="bg-orange-50 dark:bg-orange-900/20 border border-orange-200 dark:border-orange-800 rounded-xl p-4">
-          <div className="flex gap-3">
-            <svg className="w-5 h-5 text-orange-500 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <div className="text-sm text-orange-800 dark:text-orange-200">
-              <p className="font-medium mb-1">How it works</p>
-              <p>Create filters with ingredients to avoid (e.g., from your dietitian). When a filter is active, recipes containing those ingredients will be flagged in the Library and My Recipes.</p>
-            </div>
-          </div>
-        </div>
+        <p className="text-gray-600 dark:text-gray-400">
+          Recipes with ingredients you’re avoiding are flagged in Recipes and the Library.
+        </p>
 
         {/* Active Filter Indicator */}
         {activeFilter && (
@@ -137,14 +128,14 @@ export default function DietaryFiltersPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span className="text-green-800 dark:text-green-200 font-medium">
-                  Active: {activeFilter.name}
+                  {activeFilter.name} is on
                 </span>
               </div>
               <button
                 onClick={() => setActiveFilter(null)}
-                className="text-sm text-green-600 dark:text-green-400 hover:underline"
+                className="min-h-[44px] px-2 text-sm font-medium text-green-700 dark:text-green-300 hover:underline"
               >
-                Deactivate
+                Turn off
               </button>
             </div>
           </div>
@@ -153,7 +144,7 @@ export default function DietaryFiltersPage() {
         {/* Filters List */}
         {loading ? (
           <div className="flex justify-center py-12">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-500"></div>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div>
           </div>
         ) : dietaryFilters.length > 0 ? (
           <div className="space-y-3">
@@ -173,23 +164,23 @@ export default function DietaryFiltersPage() {
                         <h3 className="font-semibold text-gray-900 dark:text-white">{filter.name}</h3>
                         {activeDietaryFilterId === filter.id && (
                           <span className="text-xs px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full">
-                            Active
+                            On
                           </span>
                         )}
                       </div>
                       <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                        {filter.blockedIngredients.length} blocked ingredient{filter.blockedIngredients.length !== 1 ? 's' : ''}
+                        Avoids {filter.blockedIngredients.length} ingredient{filter.blockedIngredients.length !== 1 ? 's' : ''}
                       </p>
                     </div>
                     <button
                       onClick={() => handleToggleActive(filter.id)}
-                      className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+                      className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold flex-shrink-0 transition-colors ${
                         activeDietaryFilterId === filter.id
-                          ? 'bg-green-500 text-white'
-                          : 'bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600'
+                          ? 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-600'
+                          : 'bg-primary-600 text-white hover:bg-primary-700'
                       }`}
                     >
-                      {activeDietaryFilterId === filter.id ? 'Active' : 'Activate'}
+                      {activeDietaryFilterId === filter.id ? 'Turn off' : 'Turn on'}
                     </button>
                   </div>
 
@@ -199,7 +190,7 @@ export default function DietaryFiltersPage() {
                       {filter.blockedIngredients.slice(0, 5).map((ingredient) => (
                         <span
                           key={ingredient}
-                          className="text-xs px-2 py-1 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded-full"
+                          className="text-sm px-2.5 py-1 bg-orange-100 dark:bg-orange-900/40 text-orange-800 dark:text-orange-200 rounded-full"
                         >
                           {ingredient}
                         </span>
@@ -216,13 +207,13 @@ export default function DietaryFiltersPage() {
                   <div className="mt-4 pt-3 border-t border-gray-100 dark:border-gray-700 flex gap-2">
                     <button
                       onClick={() => handleOpenEdit(filter)}
-                      className="flex-1 py-2 text-sm font-medium text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/20 rounded-lg transition-colors"
+                      className="flex-1 min-h-[44px] text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-xl transition-colors"
                     >
                       Edit
                     </button>
                     <button
                       onClick={() => handleDelete(filter)}
-                      className="flex-1 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
+                      className="flex-1 min-h-[44px] text-sm font-medium bg-gray-100 dark:bg-gray-700 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-xl transition-colors"
                     >
                       Delete
                     </button>
@@ -248,7 +239,7 @@ export default function DietaryFiltersPage() {
         {/* Add Button */}
         <button
           onClick={handleOpenAdd}
-          className="w-full bg-orange-500 text-white py-4 rounded-xl font-semibold hover:bg-orange-600 transition-colors flex items-center justify-center gap-2"
+          className="w-full bg-primary-600 text-white py-4 rounded-xl font-semibold hover:bg-primary-700 transition-colors flex items-center justify-center gap-2"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -290,7 +281,7 @@ export default function DietaryFiltersPage() {
                   value={filterName}
                   onChange={(e) => setFilterName(e.target.value)}
                   placeholder="e.g., Dietitian Approved, Low Sodium"
-                  className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"
+                  className="w-full px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-primary-500 outline-none"
                 />
               </div>
 
@@ -306,12 +297,12 @@ export default function DietaryFiltersPage() {
                     onChange={(e) => setIngredientInput(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddIngredient())}
                     placeholder="Type an ingredient..."
-                    className="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-orange-500 outline-none"
+                    className="flex-1 px-4 py-3 bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-primary-500 outline-none"
                   />
                   <button
                     onClick={handleAddIngredient}
                     disabled={!ingredientInput.trim()}
-                    className="px-4 py-3 bg-orange-500 text-white rounded-xl font-medium hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-4 py-3 bg-primary-600 text-white rounded-xl font-medium hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Add
                   </button>
@@ -348,7 +339,7 @@ export default function DietaryFiltersPage() {
               {/* Save Button */}
               <button
                 onClick={handleSave}
-                className="w-full bg-orange-500 text-white py-4 rounded-xl font-semibold hover:bg-orange-600 transition-colors mt-4"
+                className="w-full bg-primary-600 text-white py-4 rounded-xl font-semibold hover:bg-primary-700 transition-colors mt-4"
               >
                 {editingFilter ? 'Save Changes' : 'Create Filter'}
               </button>

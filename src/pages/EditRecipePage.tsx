@@ -20,7 +20,7 @@ export default function EditRecipePage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen px-4 bg-gray-50 dark:bg-gray-900">
         <p className="text-gray-500 dark:text-gray-400 mb-4">Recipe not found</p>
-        <Link to="/" className="text-orange-500 font-medium">
+        <Link to="/" className="text-primary-700 dark:text-primary-300 font-medium">
           Go back
         </Link>
       </div>

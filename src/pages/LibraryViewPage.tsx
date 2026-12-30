@@ -24,7 +24,7 @@ export default function LibraryViewPage() {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen px-4">
         <p className="text-gray-500 mb-4">Recipe not found</p>
-        <Link to="/library" className="text-orange-500 font-medium">
+        <Link to="/library" className="text-primary-700 dark:text-primary-300 font-medium">
           Go back
         </Link>
       </div>
@@ -88,7 +88,7 @@ export default function LibraryViewPage() {
       <div className="p-6">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">{recipe.title}</h1>
 
-        <span className="inline-block bg-orange-100 dark:bg-orange-900 text-orange-600 dark:text-orange-300 px-3 py-1 rounded-full text-sm font-medium">
+        <span className="inline-block bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-sm font-medium">
           {categoryLabels[recipe.category] || recipe.category}
         </span>
 
@@ -116,7 +116,7 @@ export default function LibraryViewPage() {
               </div>
             )}
             {recipe.prepTime && recipe.cookTime && (
-              <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400">
+              <div className="flex items-center gap-2 text-primary-700 dark:text-primary-300">
                 <span className="text-sm font-medium">
                   Total: {recipe.prepTime + recipe.cookTime} min
                 </span>
@@ -170,7 +170,7 @@ export default function LibraryViewPage() {
           <button
             onClick={handleAddToMyRecipes}
             disabled={adding}
-            className="w-full bg-orange-500 text-white py-4 rounded-xl font-semibold text-lg hover:bg-orange-600 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-primary-600 text-white py-4 rounded-xl font-semibold text-lg hover:bg-primary-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
           >
             <span>{adding ? 'Adding...' : '+ Add to My Recipes'}</span>
           </button>
