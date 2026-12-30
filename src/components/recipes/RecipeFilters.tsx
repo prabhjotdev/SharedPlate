@@ -1,6 +1,6 @@
 import type { Difficulty } from '../../types'
+import type { TimeFilter } from '../../utils/recipeSearch'
 
-export type TimeFilter = 'all' | 'quick' | 'medium' | 'long'
 export type SortOption = 'newest' | 'oldest' | 'name-asc' | 'name-desc'
 
 interface RecipeFiltersProps {
@@ -51,7 +51,7 @@ export default function RecipeFilters({
         <select
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value as SortOption)}
-          className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
+          className="w-full px-3 min-h-[44px] bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -71,7 +71,7 @@ export default function RecipeFilters({
             <button
               key={option.value}
               onClick={() => onDifficultyChange(option.value)}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`px-4 min-h-[44px] rounded-full text-sm font-medium transition-colors ${
                 difficulty === option.value
                   ? option.value === 'easy'
                     ? 'bg-green-500 text-white'
@@ -99,7 +99,7 @@ export default function RecipeFilters({
             <button
               key={option.value}
               onClick={() => onTimeFilterChange(option.value)}
-              className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+              className={`px-4 min-h-[44px] rounded-full text-sm font-medium transition-colors ${
                 timeFilter === option.value
                   ? 'bg-primary-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'

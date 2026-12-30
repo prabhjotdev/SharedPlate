@@ -30,7 +30,7 @@ export default function RecipeViewPage() {
 
   // Cooking mode state
   const [cookingMode, setCookingMode] = useState(false)
-  const [currentStepIndex, setCurrentStepIndex] = useState(0)
+  const [requestedStep, setCurrentStepIndex] = useState(0)
   const [showIngredientsSheet, setShowIngredientsSheet] = useState(false)
 
   // Wake lock for keeping screen on
@@ -54,6 +54,9 @@ export default function RecipeViewPage() {
   const recipe = items.find((r) => r.id === id)
   const originalServings = recipe?.servings || DEFAULT_SERVINGS
 
+  // The recipe leaves the live list just before this page does
+  if (!recipe && deleting) return null
+
   if (!recipe) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen px-4 bg-gray-50 dark:bg-gray-900">
@@ -70,6 +73,9 @@ export default function RecipeViewPage() {
   // Parse ingredients and steps into arrays
   const ingredientsList = scaledIngredients.split('\n').filter(line => line.trim())
   const stepsList = recipe.steps.split('\n').filter(line => line.trim())
+
+  // Someone else may shorten the recipe while it is being cooked
+  const currentStepIndex = Math.max(0, Math.min(requestedStep, stepsList.length - 1))
 
   // Helper to get member name from uid
   const getMemberName = (uid: string): string | null => {
@@ -155,7 +161,6 @@ export default function RecipeViewPage() {
       navigate('/', { replace: true })
     } catch {
       dispatch(showToast({ message: 'Failed to delete recipe', type: 'error' }))
-    } finally {
       setDeleting(false)
       setShowDeleteModal(false)
     }

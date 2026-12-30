@@ -104,7 +104,7 @@ export interface LibraryState {
   items: LibraryRecipe[];
   loading: boolean;
   error: string | null;
-  selectedCategory: Category | 'all';
+  selectedCategory: string; // a default category, a custom category's id, or 'all'
 }
 
 export interface UIState {

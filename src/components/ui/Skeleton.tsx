@@ -15,29 +15,11 @@ export function Skeleton({ className = '' }: SkeletonProps) {
 // Recipe card skeleton for horizontal layout (MyRecipes)
 export function RecipeCardSkeleton() {
   return (
-    <div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden animate-fadeIn"
-      aria-label="Loading recipe"
-      role="status"
-    >
-      <div className="flex min-h-[100px]">
-        {/* Image placeholder */}
-        <div className="w-24 flex-shrink-0 skeleton" />
-
-        {/* Content */}
-        <div className="flex-1 p-4 flex flex-col justify-between">
-          <div>
-            {/* Title */}
-            <Skeleton className="h-5 w-3/4 mb-2" />
-            {/* Subtitle */}
-            <Skeleton className="h-3 w-1/2" />
-          </div>
-          {/* Meta row */}
-          <div className="flex items-center gap-3 mt-2">
-            <Skeleton className="h-4 w-16 rounded-full" />
-            <Skeleton className="h-4 w-12 rounded-full" />
-          </div>
-        </div>
+    <div className="flex h-[88px] bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="w-16 flex-shrink-0 skeleton" />
+      <div className="flex-1 p-4">
+        <Skeleton className="h-5 w-3/4 mb-3" />
+        <Skeleton className="h-4 w-1/2" />
       </div>
     </div>
   )
@@ -46,20 +28,9 @@ export function RecipeCardSkeleton() {
 // Recipe grid skeleton for vertical cards (Library)
 export function RecipeGridSkeleton() {
   return (
-    <div
-      className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden animate-fadeIn"
-      aria-label="Loading recipe"
-      role="status"
-    >
-      {/* Image placeholder */}
-      <div className="h-24 skeleton" />
-
-      {/* Content */}
-      <div className="p-3">
-        <Skeleton className="h-4 w-full mb-2" />
-        <Skeleton className="h-4 w-2/3 mb-3" />
-        <Skeleton className="h-5 w-16 rounded-full" />
-      </div>
+    <div className="flex flex-col justify-between min-h-[112px] p-3.5 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
+      <Skeleton className="h-5 w-full" />
+      <Skeleton className="h-4 w-2/3" />
     </div>
   )
 }
@@ -115,7 +86,7 @@ export function PageLoadingSkeleton({ message = 'Loading...' }: { message?: stri
 // Recipe list skeleton (multiple cards)
 export function RecipeListSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="space-y-3" role="status" aria-label={`Loading ${count} recipes`}>
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-4" role="status">
       {Array.from({ length: count }).map((_, i) => (
         <RecipeCardSkeleton key={i} />
       ))}
@@ -127,7 +98,7 @@ export function RecipeListSkeleton({ count = 3 }: { count?: number }) {
 // Recipe grid skeleton (multiple cards)
 export function RecipeGridSkeletonList({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-3 p-4" role="status" aria-label={`Loading ${count} recipes`}>
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4" role="status">
       {Array.from({ length: count }).map((_, i) => (
         <RecipeGridSkeleton key={i} />
       ))}

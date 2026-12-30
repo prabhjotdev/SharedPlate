@@ -7,6 +7,7 @@ import { MEAL_SLOTS, formatWeekRange, fromLocalDay, getMealsForDay, getWeekDays,
 import PlannerDay from '../components/planner/PlannerDay'
 import RecipePicker from '../components/planner/RecipePicker'
 import Sheet from '../components/ui/Sheet'
+import LoadError from '../components/ui/LoadError'
 import { MealPlannerSkeleton } from '../components/ui/Skeleton'
 import type { MealPlanItem, MealSlot, SharedRecipe } from '../types'
 
@@ -66,16 +67,7 @@ export default function MealPlannerPage() {
       {loading ? (
         <MealPlannerSkeleton count={7} />
       ) : failed ? (
-        <div role="alert" className="flex flex-col items-center text-center py-16 px-6">
-          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Couldn’t load your planner</h2>
-          <p className="text-gray-600 dark:text-gray-400 mb-8">Check your connection and try again.</p>
-          <button
-            onClick={retry}
-            className="min-h-[48px] px-6 rounded-xl font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-colors"
-          >
-            Try again
-          </button>
-        </div>
+        <LoadError title="Couldn’t load your planner" onRetry={retry} />
       ) : (
         <ul className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           {days.map((day) => (
