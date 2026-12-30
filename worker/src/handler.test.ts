@@ -47,7 +47,7 @@ it('gives a member recipes, passing on what to avoid', async () => {
   expect(JSON.parse(body.messages[1].content)).toEqual(ask)
 })
 
-it.each([[401, 401, 'signed-out'], [403, 403, 'not-enabled'], [404, 403, 'not-enabled'], [500, 502, 'unavailable']])(
+it.each([[401, 401, 'signed-out'], [403, 403, 'not-enabled'], [404, 403, 'not-enabled'], [400, 502, 'no-database']])(
   'spends nothing when the household check answers %i',
   async (firestore, status, error) => {
     member = firestore
@@ -79,22 +79,26 @@ it('stops at the daily limit and starts again the next day', async () => {
 })
 
 it.each([
-  [401, { error: { code: 'invalid_api_key' } }, 'bad-key'],
-  [429, { error: { code: 'insufficient_quota' } }, 'no-credit'],
-  [500, {}, 'unavailable'],
-])('explains when OpenAI answers %i, without using up the limit or showing the key', async (status, body, error) => {
-  openai = () => json(status, body)
+  [401, { code: 'invalid_api_key', message: 'Incorrect key: test-key' }, 'bad-key', 'OpenAI 401 invalid_api_key'],
+  [429, { code: 'insufficient_quota' }, 'no-credit', 'OpenAI 429 insufficient_quota'],
+  [429, { code: 'credit_balance_exhausted', type: 'insufficient_quota' }, 'no-credit', 'OpenAI 429 credit_balance_exhausted'],
+  [429, { code: 'project_spend_limit_exceeded', type: 'insufficient_quota' }, 'spend-limit', 'OpenAI 429 project_spend_limit_exceeded'],
+  [429, { code: 'rate_limit_exceeded' }, 'busy', 'OpenAI 429 rate_limit_exceeded'],
+  [404, { code: 'model_not_found' }, 'no-model', 'OpenAI 404 model_not_found'],
+  [500, { code: null }, 'unavailable', 'OpenAI 500'],
+])('explains when OpenAI answers %i, without using up the limit or showing the key', async (status, body, error, detail) => {
+  openai = () => json(status, { error: body })
   for (let i = 0; i < 3; i++) {
     const text = await (await post()).text()
-    expect(JSON.parse(text)).toEqual({ error })
+    expect(JSON.parse(text)).toEqual({ error, detail })
     expect(text).not.toContain('test-key')
   }
 })
 
-it('fails cleanly when the AI declines or its answer is cut short', async () => {
+it('says when the AI declines or its answer is cut short', async () => {
   for (const content of [null, '{"recipes":[{"title":"So']) {
     openai = () => json(200, { choices: [{ message: { content } }] })
-    expect((await post()).status).toBe(502)
+    expect(await (await post()).json()).toEqual({ error: 'unreadable' })
   }
 })
 

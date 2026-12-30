@@ -5,11 +5,14 @@ import { readAiRecipes, type DraftRecipe } from '../utils/aiRecipes'
 export class AiError extends Error {
   code: string
   limit?: number
+  /** OpenAI's own error code, when it gave one. */
+  detail?: string
 
-  constructor(code: string, limit?: number) {
+  constructor(code: string, { limit, detail }: { limit?: number; detail?: string } = {}) {
     super(code)
     this.code = code
     this.limit = limit
+    this.detail = detail
   }
 }
 
@@ -36,9 +39,9 @@ export async function requestAiRecipes(request: AiRequest, cancel: AbortSignal):
     signal: stop.signal,
   }).finally(() => clearTimeout(timer))
   const answer = await response.json().catch(() => ({}))
-  if (!response.ok) throw new AiError(answer.error ?? 'unavailable', answer.limit)
+  if (!response.ok) throw new AiError(answer.error ?? 'unavailable', answer)
 
   const recipes = readAiRecipes(answer.recipes)
-  if (recipes.length === 0) throw new AiError('unavailable')
+  if (recipes.length === 0) throw new AiError('unreadable')
   return recipes
 }

@@ -18,7 +18,7 @@ const BUTTON = 'w-full max-w-2xl mx-auto block min-h-[52px] rounded-xl font-semi
 const PRIMARY = `${BUTTON} bg-primary-600 text-white hover:bg-primary-700`
 
 function explain(error: unknown, householdId: string): string {
-  const { code, limit } = error instanceof AiError ? error : { code: 'unavailable', limit: undefined }
+  const { code, limit, detail } = error instanceof AiError ? error : new AiError('unreachable')
   switch (code) {
     case 'daily-limit':
       return `You’ve used today’s ${limit} requests. More tomorrow.`
@@ -29,11 +29,25 @@ function explain(error: unknown, householdId: string): string {
     case 'bad-key':
       return 'ChatGPT didn’t accept the key. Check it in Cloudflare.'
     case 'no-credit':
-      return 'The ChatGPT account is out of credit.'
+      return 'The ChatGPT account is out of credit. Add some on OpenAI’s billing page.'
+    case 'spend-limit':
+      return 'The ChatGPT account reached its spending limit. You can raise it in OpenAI’s settings.'
+    case 'no-model':
+      return 'The ChatGPT key can’t use this AI model. Check the key’s project in OpenAI’s settings.'
+    case 'busy':
+      return 'ChatGPT is busy. Wait a minute and try again.'
+    case 'too-slow':
+      return 'ChatGPT took too long. Try again, or ask for fewer recipes.'
+    case 'unreadable':
+      return 'ChatGPT’s answer couldn’t be used. Try again, or change what you asked for.'
+    case 'no-database':
+      return 'The AI server couldn’t check your household. Check the project ID in Cloudflare.'
     case 'signed-out':
       return 'Your sign-in wasn’t accepted. Log out and in again, and check the project ID in Cloudflare.'
-    default:
+    case 'unreachable':
       return 'We couldn’t get recipes. Check your connection and try again.'
+    default:
+      return `ChatGPT couldn’t answer. Try again in a minute.${detail ? ` (${detail})` : ''}`
   }
 }
 

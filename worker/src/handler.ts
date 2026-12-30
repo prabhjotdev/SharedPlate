@@ -79,14 +79,15 @@ export function readRequest(body: unknown): RecipeRequest | null {
  * Asks Firestore for the household as the person who is asking. Its rules only show a household
  * to its members, and Firestore checks that the sign-in is real, so an answer means they belong.
  */
-async function checkMember(token: string, env: Env): Promise<'ok' | 'signed-out' | 'not-enabled' | 'unavailable'> {
+async function checkMember(token: string, env: Env): Promise<'ok' | 'signed-out' | 'not-enabled' | 'no-database'> {
   const base = env.FIRESTORE_URL || 'https://firestore.googleapis.com'
   const path = `projects/${encodeURIComponent(env.FIREBASE_PROJECT_ID.trim())}/databases/(default)/documents/households/${encodeURIComponent(env.HOUSEHOLD_ID.trim())}`
   const response = await fetch(`${base}/v1/${path}?mask.fieldPaths=name`, { headers: { Authorization: token } })
   if (response.ok) return 'ok'
   if (response.status === 401) return 'signed-out'
   if (response.status === 403 || response.status === 404) return 'not-enabled'
-  return 'unavailable'
+  console.error('Firestore answered', response.status)
+  return 'no-database'
 }
 
 const askOpenAI = ({ want, count, avoid }: RecipeRequest, env: Env) =>
@@ -106,6 +107,23 @@ const askOpenAI = ({ want, count, avoid }: RecipeRequest, env: Env) =>
     }),
   })
 
+/** Why OpenAI said no. Its codes: https://developers.openai.com/api/docs/guides/error-codes */
+async function explainRefusal(response: Response): Promise<Response> {
+  const body = (await response.json().catch(() => null)) as { error?: { code?: string; type?: string } } | null
+  const code = body?.error?.code ?? ''
+  // The status and code say what happened without repeating the key, which OpenAI's message can quote
+  const detail = `OpenAI ${response.status} ${code}`.trim()
+  console.error('Refused:', detail)
+
+  if (response.status === 401) return fail(502, 'bad-key', { detail })
+  if (/(spend|usage)_limit_exceeded$/.test(code)) return fail(502, 'spend-limit', { detail })
+  if (code === 'credit_balance_exhausted' || code === 'insufficient_quota') return fail(502, 'no-credit', { detail })
+  if (body?.error?.type === 'insufficient_quota') return fail(502, 'no-credit', { detail })
+  if (code === 'model_not_found') return fail(502, 'no-model', { detail })
+  if (response.status === 429) return fail(502, 'busy', { detail })
+  return fail(502, 'unavailable', { detail })
+}
+
 export async function handleRequest(request: Request, env: Env): Promise<Response> {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
   if (request.method !== 'POST') return fail(405, 'bad-request')
@@ -120,7 +138,7 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
 
   try {
     const member = await checkMember(token, env)
-    if (member !== 'ok') return fail({ 'signed-out': 401, 'not-enabled': 403, unavailable: 502 }[member], member)
+    if (member !== 'ok') return fail({ 'signed-out': 401, 'not-enabled': 403, 'no-database': 502 }[member], member)
 
     const limit = Number(env.DAILY_LIMIT) || 20
     const limiter = env.LIMITER.get(env.LIMITER.idFromName('household'))
@@ -130,16 +148,19 @@ export async function handleRequest(request: Request, env: Env): Promise<Respons
     const response = await askOpenAI(asked, env)
     if (!response.ok) {
       await limiter.fetch('https://limiter/give-back')
-      const code = ((await response.json().catch(() => null)) as { error?: { code?: string } } | null)?.error?.code
-      console.error('OpenAI refused the request:', response.status, code)
-      if (response.status === 401) return fail(502, 'bad-key')
-      return fail(502, code === 'insufficient_quota' ? 'no-credit' : 'unavailable')
+      return explainRefusal(response)
     }
-    const answer = (await response.json()) as { choices: { message: { content: string | null } }[] }
-    // Empty when the AI declined, and cut short when it wrote too much; neither is readable
-    return reply(200, { recipes: JSON.parse(answer.choices[0].message.content ?? '').recipes })
+    const answer = (await response.json()) as { choices: { finish_reason?: string; message: { content: string | null } }[] }
+    const { finish_reason: ending, message } = answer.choices[0]
+    try {
+      return reply(200, { recipes: JSON.parse(message.content ?? '').recipes })
+    } catch {
+      // Empty when the AI declined, and cut short when it wrote too much
+      console.error('Unreadable answer, ended by:', ending)
+      return fail(502, 'unreadable')
+    }
   } catch (error) {
     console.error('Could not get recipes:', error instanceof Error ? error.message : 'unknown error')
-    return fail(502, 'unavailable')
+    return fail(502, error instanceof Error && error.name === 'TimeoutError' ? 'too-slow' : 'unavailable')
   }
 }
