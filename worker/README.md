@@ -7,12 +7,13 @@ A small Cloudflare Worker behind "Ask AI" in the Library. It keeps the ChatGPT k
 Do this after the pull request that adds this folder is merged.
 
 1. **Firebase:** publish the new `firestore.rules` (Firestore Database → Rules).
-2. **Cloudflare:** create a free account. Under Workers & Pages, create a Worker from the GitHub repository and set:
-   - Name: `sharedplate-ai`
-   - Root directory: `worker`
+2. **Cloudflare:** create a free account. Under Compute → Workers & Pages, create a "Hello World" Worker named `sharedplate-ai`. Then open its Settings → Build, connect the GitHub repository and set:
+   - Production branch: `main`
    - Build command: leave empty
-   - Deploy command: `npx wrangler deploy`
-   - Builds for other branches: off, so only merged code runs with your key
+   - Deploy command: `npx wrangler deploy --config worker/wrangler.jsonc`
+   - Enable Preview builds: off, so only merged code runs with your key
+
+   The next merge to `main` puts the code live. The Worker's address then shows `{"error":"bad-request"}` in a browser, because it only answers the app.
 3. In the Worker's Settings → Variables and Secrets, add:
 
    | Name | Type | Value |
