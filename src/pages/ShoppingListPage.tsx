@@ -1,37 +1,38 @@
-import { useEffect, useState, useCallback } from 'react'
-import { onSnapshot } from 'firebase/firestore'
+import { useState, useCallback } from 'react'
+import { Link, useOutlet } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store'
 import {
-  setShoppingItems,
-  setCustomCategories,
-  setLoading,
-  toggleItemChecked,
   toggleItemFavorite,
   removeShoppingItem,
   addShoppingItem,
 } from '../store/shoppingSlice'
-import type { ShoppingItem, CustomCategory } from '../types'
+import { showToast } from '../store/uiSlice'
+import type { ShoppingItem } from '../types'
 import {
-  DEFAULT_CATEGORIES,
-  getShoppingItemsQuery,
-  getCustomCategoriesQuery,
   addShoppingItemToFirestore,
   updateShoppingItemInFirestore,
   deleteShoppingItemFromFirestore,
-  toggleShoppingItemChecked,
   toggleShoppingItemFavorite,
   uncheckAllItemsInFirestore,
   clearCheckedItemsFromFirestore,
   addCustomCategoryToFirestore,
 } from '../services/shoppingService'
+import { useShoppingCategories, useShoppingSubscription, useToggleChecked } from '../hooks/useShoppingList'
+import { groupByCategory } from '../utils/shoppingTrip'
+import ConfirmSheet from '../components/ui/ConfirmSheet'
 import PullToRefresh from '../components/ui/PullToRefresh'
 import { ShoppingListSkeleton } from '../components/ui/Skeleton'
 
 export default function ShoppingListPage() {
   const dispatch = useAppDispatch()
-  const { items, customCategories, loading } = useAppSelector((state) => state.shopping)
+  const { items, loading, error } = useAppSelector((state) => state.shopping)
   const { household } = useAppSelector((state) => state.household)
   const { user } = useAppSelector((state) => state.auth)
+  const trip = useOutlet()
+  const retry = useShoppingSubscription(household?.id)
+  const allCategories = useShoppingCategories()
+  const handleToggleChecked = useToggleChecked()
+  const [confirming, setConfirming] = useState<'reset' | 'clear' | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
   const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null)
   const [showCategoryModal, setShowCategoryModal] = useState(false)
@@ -43,63 +44,10 @@ export default function ShoppingListPage() {
   const [itemCategory, setItemCategory] = useState('other')
   const [itemNote, setItemNote] = useState('')
 
-  // Subscribe to shopping items
-  useEffect(() => {
-    if (!household?.id) {
-      dispatch(setShoppingItems([]))
-      dispatch(setCustomCategories([]))
-      return
-    }
-
-    dispatch(setLoading(true))
-
-    // Subscribe to shopping items
-    const itemsQuery = getShoppingItemsQuery(household.id)
-    const unsubscribeItems = onSnapshot(itemsQuery, (snapshot) => {
-      const shoppingItems: ShoppingItem[] = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate(),
-        updatedAt: doc.data().updatedAt?.toDate(),
-      })) as ShoppingItem[]
-
-      dispatch(setShoppingItems(shoppingItems))
-    })
-
-    // Subscribe to custom categories
-    const categoriesQuery = getCustomCategoriesQuery(household.id)
-    const unsubscribeCategories = onSnapshot(categoriesQuery, (snapshot) => {
-      const categories: CustomCategory[] = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-        createdAt: doc.data().createdAt?.toDate(),
-      })) as CustomCategory[]
-
-      dispatch(setCustomCategories(categories))
-    })
-
-    return () => {
-      unsubscribeItems()
-      unsubscribeCategories()
-    }
-  }, [dispatch, household?.id])
-
-  // Get all categories (default + custom)
-  const allCategories = [
-    ...DEFAULT_CATEGORIES,
-    ...customCategories.map((c) => ({ id: c.id, name: c.name })),
-  ]
-
-  // Group items by category, with checked items at bottom
-  const groupedItems = allCategories.reduce(
-    (acc, category) => {
-      const categoryItems = items.filter((item) => item.category === category.id)
-      const unchecked = categoryItems.filter((item) => !item.isChecked)
-      const checked = categoryItems.filter((item) => item.isChecked)
-      acc[category.id] = { name: category.name, items: [...unchecked, ...checked] }
-      return acc
-    },
-    {} as Record<string, { name: string; items: ShoppingItem[] }>
+  // Checked items go to the bottom of each category (the sort is stable)
+  const groups = groupByCategory(
+    [...items].sort((a, b) => Number(a.isChecked) - Number(b.isChecked)),
+    allCategories
   )
 
   // Get favorite items for quick add
@@ -108,6 +56,7 @@ export default function ShoppingListPage() {
   // Count stats
   const totalItems = items.length
   const checkedItems = items.filter((item) => item.isChecked).length
+  const itemsLeft = totalItems - checkedItems
 
   const handleRefresh = useCallback(async () => {
     // The onSnapshot handles real-time updates, but we can trigger a refresh if needed
@@ -174,15 +123,6 @@ export default function ShoppingListPage() {
     }
   }
 
-  const handleToggleChecked = async (item: ShoppingItem) => {
-    try {
-      dispatch(toggleItemChecked(item.id))
-      await toggleShoppingItemChecked(item.id, !item.isChecked)
-    } catch (error) {
-      console.error('Failed to toggle item:', error)
-    }
-  }
-
   const handleToggleFavorite = async (item: ShoppingItem, e: React.MouseEvent) => {
     e.stopPropagation()
     try {
@@ -194,20 +134,24 @@ export default function ShoppingListPage() {
   }
 
   const handleResetList = async () => {
+    setConfirming(null)
     if (!household?.id || items.length === 0) return
     try {
       await uncheckAllItemsInFirestore(household.id, items)
     } catch (error) {
       console.error('Failed to reset list:', error)
+      dispatch(showToast({ message: 'Couldn’t reset the list. Try again.', type: 'error' }))
     }
   }
 
   const handleClearChecked = async () => {
+    setConfirming(null)
     if (!household?.id) return
     try {
       await clearCheckedItemsFromFirestore(household.id, items)
     } catch (error) {
       console.error('Failed to clear checked items:', error)
+      dispatch(showToast({ message: 'Couldn’t clear checked items. Try again.', type: 'error' }))
     }
   }
 
@@ -275,6 +219,29 @@ export default function ShoppingListPage() {
     )
   }
 
+  if (error && totalItems === 0) {
+    return (
+      <div className="px-4 pt-6 pb-24">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Shopping List</h1>
+        <div role="alert" className="flex flex-col items-center text-center py-16 px-6">
+          <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">{error}</h2>
+          <p className="text-gray-600 dark:text-gray-400 mb-8 max-w-xs">
+            Check your connection and try again. Your items are safe.
+          </p>
+          <button
+            onClick={retry}
+            className="min-h-[48px] px-6 rounded-xl font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-colors"
+          >
+            Try again
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  // "Ready to shop" (/shopping/trip) takes over the screen; this page stays mounted, so live updates continue
+  if (trip) return trip
+
   return (
     <PullToRefresh onRefresh={handleRefresh}>
       <div className="px-4 pt-6 pb-24">
@@ -290,12 +257,30 @@ export default function ShoppingListPage() {
           </div>
         </div>
 
+        {/* Ready to shop */}
+        {itemsLeft > 0 && (
+          <Link
+            to="trip"
+            className="flex items-center justify-center gap-2.5 min-h-[52px] mb-2 rounded-xl font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-colors"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            Ready to shop ({itemsLeft})
+          </Link>
+        )}
+        {totalItems > 0 && itemsLeft === 0 && (
+          <p className="flex items-center justify-center min-h-[52px] mb-2 rounded-xl font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+            Nothing left to buy
+          </p>
+        )}
+
         {/* Action Buttons */}
         {totalItems > 0 && (
           <div className="flex gap-2 mb-6">
             <button
-              onClick={handleResetList}
-              className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+              onClick={() => setConfirming('reset')}
+              className="flex-1 flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -304,8 +289,8 @@ export default function ShoppingListPage() {
             </button>
             {checkedItems > 0 && (
               <button
-                onClick={handleClearChecked}
-                className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl font-medium hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
+                onClick={() => setConfirming('clear')}
+                className="flex-1 flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl font-medium hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -340,21 +325,18 @@ export default function ShoppingListPage() {
         ) : (
           /* Category Sections */
           <div className="space-y-6">
-            {allCategories.map((category) => {
-              const categoryData = groupedItems[category.id]
-              if (!categoryData || categoryData.items.length === 0) return null
-
+            {groups.map((category) => {
               return (
                 <div key={category.id}>
                   <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide mb-2">
-                    {categoryData.name}
+                    {category.name}
                   </h2>
                   <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-                    {categoryData.items.map((item, index) => (
+                    {category.items.map((item, index) => (
                       <div
                         key={item.id}
                         className={`flex items-center gap-3 px-4 py-3 ${
-                          index !== categoryData.items.length - 1 ? 'border-b border-gray-100 dark:border-gray-700' : ''
+                          index !== category.items.length - 1 ? 'border-b border-gray-100 dark:border-gray-700' : ''
                         } ${item.isChecked ? 'bg-gray-50 dark:bg-gray-800/50' : ''}`}
                       >
                         {/* Checkbox */}
@@ -442,6 +424,26 @@ export default function ShoppingListPage() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
         </button>
+
+        {confirming === 'reset' && (
+          <ConfirmSheet
+            title="Put everything back on the list?"
+            description={`All ${totalItems} items will be unchecked for everyone in your household.`}
+            confirmLabel="Uncheck all"
+            onConfirm={handleResetList}
+            onCancel={() => setConfirming(null)}
+          />
+        )}
+        {confirming === 'clear' && (
+          <ConfirmSheet
+            title={`Delete ${checkedItems} checked ${checkedItems === 1 ? 'item' : 'items'}?`}
+            description="They’ll be removed from the list for everyone in your household. This can’t be undone."
+            confirmLabel={`Delete ${checkedItems} ${checkedItems === 1 ? 'item' : 'items'}`}
+            destructive
+            onConfirm={handleClearChecked}
+            onCancel={() => setConfirming(null)}
+          />
+        )}
 
         {/* Add/Edit Item Modal */}
         {showAddModal && (

@@ -148,9 +148,6 @@
   "src/pages/ShoppingListPage.tsx": {
     "max-lines": {
       "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
     }
   },
   "src/services/shoppingService.ts": {

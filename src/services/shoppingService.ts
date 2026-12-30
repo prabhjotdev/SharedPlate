@@ -8,6 +8,7 @@ import {
   where,
   serverTimestamp,
   writeBatch,
+  onSnapshot,
 } from 'firebase/firestore'
 import { db } from './firebase'
 import type { ShoppingItem, CustomCategory } from '../types'
@@ -159,18 +160,60 @@ export async function addRecipeIngredientsToShoppingList(
   await batch.commit()
 }
 
-// Query builder for real-time subscription (used in component)
-export function getShoppingItemsQuery(householdId: string) {
-  return query(
-    collection(db, 'shoppingItems'),
-    where('householdId', '==', householdId)
-  )
-}
+// Real-time subscription to a household's items and custom categories. Returns an unsubscribe function.
+export function subscribeToShoppingList(
+  householdId: string,
+  handlers: {
+    onItems: (items: ShoppingItem[]) => void
+    onCategories: (categories: CustomCategory[]) => void
+    onError: () => void
+  }
+): () => void {
+  const ownedByHousehold = where('householdId', '==', householdId)
+  let reachedServer = false
 
-// Query builder for custom categories
-export function getCustomCategoriesQuery(householdId: string) {
-  return query(
-    collection(db, 'shoppingCategories'),
-    where('householdId', '==', householdId)
+  const unsubscribeItems = onSnapshot(
+    query(collection(db, 'shoppingItems'), ownedByHousehold),
+    // Needed to hear when the server confirms that an empty list really is empty.
+    { includeMetadataChanges: true },
+    (snapshot) => {
+      reachedServer = reachedServer || !snapshot.metadata.fromCache
+      // Offline before the first load: Firestore reports "empty", which would look like a lost list.
+      if (!reachedServer && snapshot.empty) {
+        handlers.onError()
+        return
+      }
+      handlers.onItems(
+        snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+          createdAt: doc.data().createdAt?.toDate(),
+          updatedAt: doc.data().updatedAt?.toDate(),
+        })) as ShoppingItem[]
+      )
+    },
+    (error) => {
+      console.error('Failed to load shopping items:', error)
+      handlers.onError()
+    }
   )
+
+  const unsubscribeCategories = onSnapshot(
+    query(collection(db, 'shoppingCategories'), ownedByHousehold),
+    (snapshot) => {
+      handlers.onCategories(
+        snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+          createdAt: doc.data().createdAt?.toDate(),
+        })) as CustomCategory[]
+      )
+    },
+    (error) => console.error('Failed to load shopping categories:', error)
+  )
+
+  return () => {
+    unsubscribeItems()
+    unsubscribeCategories()
+  }
 }

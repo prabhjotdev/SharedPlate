@@ -14,6 +14,7 @@ import HouseholdSetupPage from './pages/HouseholdSetupPage'
 import ShoppingListPage from './pages/ShoppingListPage'
 import DietaryFiltersPage from './pages/DietaryFiltersPage'
 import MealPlannerPage from './pages/MealPlannerPage'
+import ShoppingTrip from './components/shopping/ShoppingTrip'
 
 // Components
 import Layout from './components/layout/Layout'
@@ -92,7 +93,9 @@ function App() {
             >
               <Route index element={<MyRecipesPage />} />
               <Route path="library" element={<LibraryPage />} />
-              <Route path="shopping" element={<ShoppingListPage />} />
+              <Route path="shopping" element={<ShoppingListPage />}>
+                <Route path="trip" element={<ShoppingTrip />} />
+              </Route>
               <Route path="meal-planner" element={<MealPlannerPage />} />
               <Route path="recipe/:id" element={<RecipeViewPage />} />
               <Route path="recipe/:id/edit" element={<EditRecipePage />} />
