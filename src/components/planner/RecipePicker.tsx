@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useAppSelector } from '../../store'
 import { MEAL_SLOTS } from '../../utils/mealWeek'
+import { useDietaryFilters } from '../../hooks/useDietaryFilters'
+import DietaryWarning from '../recipes/DietaryWarning'
 import type { SharedRecipe } from '../../types'
 
 const FILTERS = [{ id: 'all', label: 'All' }, ...MEAL_SLOTS]
@@ -13,6 +15,7 @@ interface RecipePickerProps {
 
 export default function RecipePicker({ subtitle, onPick, onClose }: RecipePickerProps) {
   const recipes = useAppSelector((state) => state.recipes.items)
+  const { getBlockedIngredientsInRecipe } = useDietaryFilters()
   const [selectedFilter, setSelectedFilter] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
 
@@ -115,6 +118,7 @@ export default function RecipePicker({ subtitle, onPick, onClose }: RecipePicker
                   <p className="font-semibold text-gray-900 dark:text-white">
                     {recipe.title}
                   </p>
+                  <DietaryWarning ingredients={getBlockedIngredientsInRecipe(recipe.ingredients)} className="mt-1" />
                   <div className="flex items-center gap-2 mt-1">
                     {recipe.category && (
                       <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-300 capitalize">

@@ -19,6 +19,8 @@ import {
 } from '../services/shoppingService'
 import { useShoppingCategories, useShoppingSubscription, useToggleChecked } from '../hooks/useShoppingList'
 import { groupByCategory } from '../utils/shoppingTrip'
+import ShoppingItemRow from '../components/shopping/ShoppingItemRow'
+import ActionMenu from '../components/ui/ActionMenu'
 import ConfirmSheet from '../components/ui/ConfirmSheet'
 import PullToRefresh from '../components/ui/PullToRefresh'
 import { ShoppingListSkeleton } from '../components/ui/Skeleton'
@@ -34,7 +36,7 @@ export default function ShoppingListPage() {
   const handleToggleChecked = useToggleChecked()
   const [confirming, setConfirming] = useState<'reset' | 'clear' | null>(null)
   const [showAddModal, setShowAddModal] = useState(false)
-  const [editingItem, setEditingItem] = useState<ShoppingItem | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [showCategoryModal, setShowCategoryModal] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
 
@@ -49,6 +51,9 @@ export default function ShoppingListPage() {
     [...items].sort((a, b) => Number(a.isChecked) - Number(b.isChecked)),
     allCategories
   )
+
+  // The open item follows the live list, so its star stays current
+  const editingItem = items.find((item) => item.id === editingId) ?? null
 
   // Get favorite items for quick add
   const favoriteItems = items.filter((item) => item.isFavorite)
@@ -67,7 +72,7 @@ export default function ShoppingListPage() {
     setItemQuantity('')
     setItemCategory('other')
     setItemNote('')
-    setEditingItem(null)
+    setEditingId(null)
   }
 
   const handleAddItem = async () => {
@@ -123,8 +128,7 @@ export default function ShoppingListPage() {
     }
   }
 
-  const handleToggleFavorite = async (item: ShoppingItem, e: React.MouseEvent) => {
-    e.stopPropagation()
+  const handleToggleFavorite = async (item: ShoppingItem) => {
     try {
       dispatch(toggleItemFavorite(item.id))
       await toggleShoppingItemFavorite(item.id, !item.isFavorite)
@@ -194,7 +198,7 @@ export default function ShoppingListPage() {
   }
 
   const openEditModal = (item: ShoppingItem) => {
-    setEditingItem(item)
+    setEditingId(item.id)
     setItemName(item.name)
     setItemQuantity(item.quantity)
     setItemCategory(item.category)
@@ -255,13 +259,32 @@ export default function ShoppingListPage() {
               </p>
             )}
           </div>
+          {totalItems > 0 && (
+            <ActionMenu
+              label="List options"
+              actions={[
+                {
+                  label: 'Reset All',
+                  icon: 'M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15',
+                  onSelect: () => setConfirming('reset'),
+                },
+                {
+                  label: `Clear Checked (${checkedItems})`,
+                  icon: 'M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16',
+                  onSelect: () => setConfirming('clear'),
+                  destructive: true,
+                  disabled: checkedItems === 0,
+                },
+              ]}
+            />
+          )}
         </div>
 
         {/* Ready to shop */}
         {itemsLeft > 0 && (
           <Link
             to="trip"
-            className="flex items-center justify-center gap-2.5 min-h-[52px] mb-2 rounded-xl font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-colors"
+            className="flex items-center justify-center gap-2.5 min-h-[52px] mb-6 rounded-xl font-semibold bg-primary-600 text-white hover:bg-primary-700 transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -270,35 +293,9 @@ export default function ShoppingListPage() {
           </Link>
         )}
         {totalItems > 0 && itemsLeft === 0 && (
-          <p className="flex items-center justify-center min-h-[52px] mb-2 rounded-xl font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
+          <p className="flex items-center justify-center min-h-[52px] mb-6 rounded-xl font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-400">
             Nothing left to buy
           </p>
-        )}
-
-        {/* Action Buttons */}
-        {totalItems > 0 && (
-          <div className="flex gap-2 mb-6">
-            <button
-              onClick={() => setConfirming('reset')}
-              className="flex-1 flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Reset All
-            </button>
-            {checkedItems > 0 && (
-              <button
-                onClick={() => setConfirming('clear')}
-                className="flex-1 flex items-center justify-center gap-2 min-h-[44px] px-4 py-2.5 bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 rounded-xl font-medium hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors"
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-                Clear Checked
-              </button>
-            )}
-          </div>
         )}
 
         {/* Favorites Quick Add */}
@@ -310,7 +307,7 @@ export default function ShoppingListPage() {
                 <button
                   key={item.id}
                   onClick={() => handleQuickAddFavorite(item)}
-                  className="px-3 py-1.5 bg-primary-100 dark:bg-primary-900/50 text-primary-800 dark:text-primary-200 rounded-full text-sm font-medium hover:bg-primary-200 dark:hover:bg-primary-900 transition-colors"
+                  className="px-4 min-h-[44px] bg-primary-100 dark:bg-primary-900/50 text-primary-800 dark:text-primary-200 rounded-full text-sm font-medium hover:bg-primary-200 dark:hover:bg-primary-900 transition-colors"
                 >
                   + {item.name}
                 </button>
@@ -325,99 +322,23 @@ export default function ShoppingListPage() {
         ) : (
           /* Category Sections */
           <div className="space-y-6">
-            {groups.map((category) => {
-              return (
-                <div key={category.id}>
-                  <h2 className="text-sm font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide mb-2">
-                    {category.name}
-                  </h2>
-                  <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
-                    {category.items.map((item, index) => (
-                      <div
-                        key={item.id}
-                        className={`flex items-center gap-3 px-4 py-3 ${
-                          index !== category.items.length - 1 ? 'border-b border-gray-100 dark:border-gray-700' : ''
-                        } ${item.isChecked ? 'bg-gray-50 dark:bg-gray-800/50' : ''}`}
-                      >
-                        {/* Checkbox */}
-                        <button
-                          onClick={() => handleToggleChecked(item)}
-                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
-                            item.isChecked
-                              ? 'bg-green-500 border-green-500 text-white'
-                              : 'border-gray-300 dark:border-gray-600 hover:border-green-500'
-                          }`}
-                        >
-                          {item.isChecked && (
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                            </svg>
-                          )}
-                        </button>
-
-                        {/* Item Details */}
-                        <div
-                          className="flex-1 min-w-0 cursor-pointer"
-                          onClick={() => openEditModal(item)}
-                        >
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`font-medium ${
-                                item.isChecked
-                                  ? 'text-gray-400 dark:text-gray-500 line-through'
-                                  : 'text-gray-900 dark:text-white'
-                              }`}
-                            >
-                              {item.name}
-                            </span>
-                            {item.quantity && (
-                              <span className="text-sm text-gray-500 dark:text-gray-400">
-                                ({item.quantity})
-                              </span>
-                            )}
-                          </div>
-                          {item.note && (
-                            <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{item.note}</p>
-                          )}
-                        </div>
-
-                        {/* Favorite Button */}
-                        <button
-                          onClick={(e) => handleToggleFavorite(item, e)}
-                          className="p-1.5 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-                        >
-                          {item.isFavorite ? (
-                            <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
-                              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                            </svg>
-                          ) : (
-                            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                            </svg>
-                          )}
-                        </button>
-
-                        {/* Delete Button */}
-                        <button
-                          onClick={() => handleDeleteItem(item.id)}
-                          className="p-1.5 rounded-full hover:bg-red-100 dark:hover:bg-red-900/30 text-gray-400 hover:text-red-500 transition-colors"
-                        >
-                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                          </svg>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
+            {groups.map((category) => (
+              <div key={category.id}>
+                <h2 className="text-sm font-semibold text-gray-600 dark:text-gray-300 mb-2">{category.name}</h2>
+                <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
+                  {category.items.map((item) => (
+                    <ShoppingItemRow key={item.id} item={item} onToggle={handleToggleChecked} onEdit={openEditModal} />
+                  ))}
                 </div>
-              )
-            })}
+              </div>
+            ))}
           </div>
         )}
 
         {/* Floating Add Button */}
         <button
           onClick={openAddModal}
+          aria-label="Add item"
           className="fixed bottom-24 right-4 w-14 h-14 bg-primary-600 rounded-2xl shadow-lg flex items-center justify-center text-white hover:bg-primary-700 transition-all active:scale-95"
         >
           <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -543,6 +464,28 @@ export default function ShoppingListPage() {
                 >
                   {editingItem ? 'Update Item' : 'Add to List'}
                 </button>
+
+                {editingItem && (
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleToggleFavorite(editingItem)}
+                      aria-pressed={editingItem.isFavorite}
+                      className="flex-1 min-h-[48px] rounded-xl font-medium bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors"
+                    >
+                      {editingItem.isFavorite ? '★ Favorite' : '☆ Add to favorites'}
+                    </button>
+                    <button
+                      onClick={() => {
+                        handleDeleteItem(editingItem.id)
+                        setShowAddModal(false)
+                        resetForm()
+                      }}
+                      className="flex-1 min-h-[48px] rounded-xl font-medium bg-gray-100 dark:bg-gray-700 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                    >
+                      Delete item
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -53,14 +53,6 @@
       "count": 1
     }
   },
-  "src/pages/EditRecipePage.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
-    }
-  },
   "src/pages/HouseholdSetupPage.tsx": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -102,17 +94,8 @@
     }
   },
   "src/pages/RecipeViewPage.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 4
-    },
     "max-lines": {
       "count": 1
-    },
-    "no-restricted-imports": {
-      "count": 1
-    },
-    "react-hooks/rules-of-hooks": {
-      "count": 2
     }
   },
   "src/pages/SettingsPage.tsx": {

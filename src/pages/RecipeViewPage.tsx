@@ -1,13 +1,18 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { doc, deleteDoc, collection, addDoc, serverTimestamp, updateDoc } from 'firebase/firestore'
-import { db, auth } from '../services/firebase'
+import { auth } from '../services/firebase'
 import { useAppSelector, useAppDispatch } from '../store'
 import { showToast } from '../store/uiSlice'
-import { updateRecipe } from '../store/recipesSlice'
+import { addRecipe, updateRecipe } from '../store/recipesSlice'
 import { scaleIngredients, DEFAULT_SERVINGS } from '../utils/servingScaler'
 import { useWakeLock } from '../hooks/useWakeLock'
+import { useDietaryFilters } from '../hooks/useDietaryFilters'
+import DietaryWarning from '../components/recipes/DietaryWarning'
+import RecipeHeader from '../components/recipes/RecipeHeader'
+import RecipeMeta from '../components/recipes/RecipeMeta'
+import ServingsControl from '../components/recipes/ServingsControl'
 import { addRecipeIngredientsToShoppingList } from '../services/shoppingService'
+import { deleteRecipe, duplicateRecipe, setRecipeFavorite } from '../services/recipeService'
 
 export default function RecipeViewPage() {
   const { id } = useParams<{ id: string }>()
@@ -44,6 +49,8 @@ export default function RecipeViewPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cookingMode])
 
+  const { getBlockedIngredientsInRecipe } = useDietaryFilters()
+
   const recipe = items.find((r) => r.id === id)
   const originalServings = recipe?.servings || DEFAULT_SERVINGS
 
@@ -61,15 +68,8 @@ export default function RecipeViewPage() {
   const scaledIngredients = scaleIngredients(recipe.ingredients, originalServings, servings)
 
   // Parse ingredients and steps into arrays
-  const ingredientsList = useMemo(() =>
-    scaledIngredients.split('\n').filter(line => line.trim()),
-    [scaledIngredients]
-  )
-
-  const stepsList = useMemo(() =>
-    recipe.steps.split('\n').filter(line => line.trim()),
-    [recipe.steps]
-  )
+  const ingredientsList = scaledIngredients.split('\n').filter(line => line.trim())
+  const stepsList = recipe.steps.split('\n').filter(line => line.trim())
 
   // Helper to get member name from uid
   const getMemberName = (uid: string): string | null => {
@@ -150,10 +150,10 @@ export default function RecipeViewPage() {
   const handleDelete = async () => {
     setDeleting(true)
     try {
-      await deleteDoc(doc(db, 'sharedRecipes', recipe.id))
+      await deleteRecipe(recipe.id)
       dispatch(showToast({ message: 'Recipe deleted', type: 'success' }))
       navigate('/', { replace: true })
-    } catch (error) {
+    } catch {
       dispatch(showToast({ message: 'Failed to delete recipe', type: 'error' }))
     } finally {
       setDeleting(false)
@@ -161,36 +161,15 @@ export default function RecipeViewPage() {
     }
   }
 
-  const decreaseServings = () => {
-    if (servings > 1) setServings(servings - 1)
-  }
-
-  const increaseServings = () => {
-    if (servings < 20) setServings(servings + 1)
-  }
-
   const handleDuplicate = async () => {
-    if (!recipe || !household?.id) return
+    if (!household?.id || !auth.currentUser) return
     setDuplicating(true)
     try {
-      const docRef = await addDoc(collection(db, 'sharedRecipes'), {
-        title: `${recipe.title} (Copy)`,
-        ingredients: recipe.ingredients,
-        steps: recipe.steps,
-        notes: recipe.notes || '',
-        servings: recipe.servings || DEFAULT_SERVINGS,
-        prepTime: recipe.prepTime || null,
-        cookTime: recipe.cookTime || null,
-        difficulty: recipe.difficulty || null,
-        createdBy: auth.currentUser?.uid,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        copiedFromLibrary: null,
-        householdId: household.id,
-      })
+      const copy = await duplicateRecipe(recipe, household.id, auth.currentUser.uid)
+      dispatch(addRecipe(copy))
       dispatch(showToast({ message: 'Recipe duplicated!', type: 'success' }))
-      navigate(`/recipe/${docRef.id}`)
-    } catch (error) {
+      navigate(`/recipe/${copy.id}`)
+    } catch {
       dispatch(showToast({ message: 'Failed to duplicate recipe', type: 'error' }))
     } finally {
       setDuplicating(false)
@@ -204,14 +183,12 @@ export default function RecipeViewPage() {
     dispatch(updateRecipe({ id: recipe.id, updates: { isFavorite: newFavoriteState } }))
 
     try {
-      await updateDoc(doc(db, 'sharedRecipes', recipe.id), {
-        isFavorite: newFavoriteState
-      })
+      await setRecipeFavorite(recipe.id, newFavoriteState)
       dispatch(showToast({
         message: newFavoriteState ? 'Added to favorites' : 'Removed from favorites',
         type: 'success'
       }))
-    } catch (error) {
+    } catch {
       // Revert on error
       dispatch(updateRecipe({ id: recipe.id, updates: { isFavorite: !newFavoriteState } }))
       dispatch(showToast({ message: 'Failed to update favorite', type: 'error' }))
@@ -249,7 +226,7 @@ export default function RecipeViewPage() {
     try {
       await navigator.clipboard.writeText(text)
       dispatch(showToast({ message: 'Recipe copied to clipboard!', type: 'success' }))
-    } catch (error) {
+    } catch {
       dispatch(showToast({ message: 'Failed to copy recipe', type: 'error' }))
     }
   }
@@ -283,186 +260,42 @@ export default function RecipeViewPage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-900">
-      {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
-        <button onClick={() => navigate(-1)} className="p-2 -ml-2">
-          <svg className="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-        <div className="flex gap-1">
-          {/* Favorite button */}
-          <button
-            onClick={toggleFavorite}
-            className="p-2"
-            title={recipe.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-          >
-            {recipe.isFavorite ? (
-              <svg className="w-6 h-6 text-red-500" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-              </svg>
-            ) : (
-              <svg className="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-              </svg>
-            )}
-          </button>
-          {/* Copy as text button */}
-          <button
-            onClick={copyAsText}
-            className="p-2"
-            title="Copy recipe as text"
-          >
-            <svg className="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-            </svg>
-          </button>
-          {/* Add to shopping list button */}
-          <button
-            onClick={addToShoppingList}
-            disabled={addingToShopping}
-            className="p-2 disabled:opacity-50"
-            title="Add ingredients to shopping list"
-          >
-            <svg className={`w-6 h-6 ${addingToShopping ? 'text-primary-500' : 'text-gray-600 dark:text-gray-300'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-          </button>
-          <button
-            onClick={handleDuplicate}
-            disabled={duplicating}
-            className="p-2 disabled:opacity-50"
-            title="Duplicate recipe"
-          >
-            <svg className="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
-              />
-            </svg>
-          </button>
-          <Link to={`/recipe/${recipe.id}/edit`} className="p-2" title="Edit recipe">
-            <svg className="w-6 h-6 text-gray-600 dark:text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-              />
-            </svg>
-          </Link>
-          <button onClick={() => setShowDeleteModal(true)} className="p-2" title="Delete recipe">
-            <svg className="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-              />
-            </svg>
-          </button>
-        </div>
-      </div>
+      <RecipeHeader
+        recipeId={recipe.id}
+        isFavorite={!!recipe.isFavorite}
+        addingToShopping={addingToShopping}
+        duplicating={duplicating}
+        onToggleFavorite={toggleFavorite}
+        onAddToShopping={addToShoppingList}
+        onDuplicate={handleDuplicate}
+        onCopyText={copyAsText}
+        onDelete={() => setShowDeleteModal(true)}
+      />
 
       {/* Content */}
-      <div className="p-6">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">{recipe.title}</h1>
+      <div className="px-4 pt-5">
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{recipe.title}</h1>
 
-        {/* Recipe Meta Info */}
-        {(recipe.prepTime || recipe.cookTime || recipe.difficulty || recipe.createdBy) && (
-          <div className="flex flex-wrap gap-4 mb-4">
-            {recipe.prepTime && (
-              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <span className="text-sm">
-                  <span className="font-medium">Prep:</span> {recipe.prepTime} min
-                </span>
-              </div>
-            )}
-            {recipe.cookTime && (
-              <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
-                </svg>
-                <span className="text-sm">
-                  <span className="font-medium">Cook:</span> {recipe.cookTime} min
-                </span>
-              </div>
-            )}
-            {recipe.prepTime && recipe.cookTime && (
-              <div className="flex items-center gap-2 text-primary-600 dark:text-primary-400">
-                <span className="text-sm font-medium">
-                  Total: {recipe.prepTime + recipe.cookTime} min
-                </span>
-              </div>
-            )}
-            {recipe.difficulty && (
-              <span
-                className={`px-2 py-1 rounded-full text-xs font-medium ${
-                  recipe.difficulty === 'easy'
-                    ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                    : recipe.difficulty === 'medium'
-                    ? 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400'
-                    : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                }`}
-              >
-                {recipe.difficulty.charAt(0).toUpperCase() + recipe.difficulty.slice(1)}
-              </span>
-            )}
-            {/* Author */}
-            {recipe.createdBy && getMemberName(recipe.createdBy) && (
-              <div className="flex items-center gap-2 text-gray-500 dark:text-gray-400">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-                <span className="text-sm">by {getMemberName(recipe.createdBy)}</span>
-              </div>
-            )}
-          </div>
-        )}
+        <DietaryWarning ingredients={getBlockedIngredientsInRecipe(recipe.ingredients)} className="mb-2" />
 
-        {/* Serving Size Selector */}
-        <div className="flex items-center gap-4 mb-6 p-4 bg-primary-50 dark:bg-primary-900/20 rounded-xl">
-          <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Servings:</span>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={decreaseServings}
-              disabled={servings <= 1}
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              -
-            </button>
-            <span className="w-8 text-center text-lg font-semibold text-gray-900 dark:text-white">
-              {servings}
-            </span>
-            <button
-              onClick={increaseServings}
-              disabled={servings >= 20}
-              className="w-8 h-8 flex items-center justify-center rounded-full bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-bold disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              +
-            </button>
-          </div>
-          {servings !== originalServings && (
-            <button
-              onClick={() => setServings(originalServings)}
-              className="text-xs text-primary-600 dark:text-primary-400 underline ml-auto"
-            >
-              Reset
-            </button>
-          )}
-        </div>
+        <RecipeMeta
+          prepTime={recipe.prepTime}
+          cookTime={recipe.cookTime}
+          difficulty={recipe.difficulty}
+          author={recipe.createdBy ? getMemberName(recipe.createdBy) : null}
+        />
 
-        <div className="border-t border-gray-200 dark:border-gray-700 my-6"></div>
+        <ServingsControl
+          servings={servings}
+          original={originalServings}
+          isOriginalKnown={!!recipe.servings}
+          onChange={setServings}
+        />
 
         <section className="mb-6">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 tracking-wide uppercase">
+              <h2 className="text-[17px] font-bold text-gray-900 dark:text-white">
                 Ingredients
               </h2>
               {allIngredientsChecked && (
@@ -472,20 +305,15 @@ export default function RecipeViewPage() {
               )}
             </div>
             <div className="flex items-center gap-2">
-              {servings !== originalServings && (
-                <span className="text-xs text-primary-600 dark:text-primary-400 bg-primary-100 dark:bg-primary-900/30 px-2 py-1 rounded-full">
-                  Scaled for {servings}
-                </span>
-              )}
-              <span className="text-xs text-gray-400 dark:text-gray-500">
+              <span className="text-sm text-gray-600 dark:text-gray-400">
                 {checkedIngredients.size}/{ingredientsList.length}
               </span>
             </div>
           </div>
-          <ul className="space-y-2">
+          <ul>
             {ingredientsList.map((ingredient, index) => (
               <li key={index}>
-                <label className="flex items-start gap-3 cursor-pointer group">
+                <label className="flex items-start gap-3 min-h-[44px] py-1.5 cursor-pointer group">
                   <input
                     type="checkbox"
                     checked={checkedIngredients.has(index)}
@@ -505,12 +333,10 @@ export default function RecipeViewPage() {
           </ul>
         </section>
 
-        <div className="border-t border-gray-200 dark:border-gray-700 my-6"></div>
-
         <section className="mb-6">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 tracking-wide uppercase">
+              <h2 className="text-[17px] font-bold text-gray-900 dark:text-white">
                 Steps
               </h2>
               {allStepsChecked && (
@@ -519,14 +345,14 @@ export default function RecipeViewPage() {
                 </svg>
               )}
             </div>
-            <span className="text-xs text-gray-400 dark:text-gray-500">
+            <span className="text-sm text-gray-600 dark:text-gray-400">
               {checkedSteps.size}/{stepsList.length}
             </span>
           </div>
-          <ul className="space-y-3">
+          <ul>
             {stepsList.map((step, index) => (
               <li key={index}>
-                <label className="flex items-start gap-3 cursor-pointer group">
+                <label className="flex items-start gap-3 min-h-[44px] py-1.5 cursor-pointer group">
                   <input
                     type="checkbox"
                     checked={checkedSteps.has(index)}
@@ -562,7 +388,7 @@ export default function RecipeViewPage() {
           <>
             <div className="border-t border-gray-200 dark:border-gray-700 my-6"></div>
             <section>
-              <h2 className="text-sm font-semibold text-gray-500 dark:text-gray-400 tracking-wide uppercase mb-3">
+              <h2 className="text-[17px] font-bold text-gray-900 dark:text-white mb-3">
                 Notes
               </h2>
               <div className="text-lg leading-relaxed whitespace-pre-line text-gray-900 dark:text-gray-100">{recipe.notes}</div>
@@ -570,16 +396,16 @@ export default function RecipeViewPage() {
           </>
         )}
 
-        {/* Spacer for floating button */}
-        <div className="h-32"></div>
+        {/* Room for the Start Cooking bar */}
+        <div className="h-24"></div>
       </div>
 
-      {/* Floating Start Cooking Button */}
+      {/* Start Cooking bar, just above the bottom navigation */}
       {stepsList.length > 0 && !cookingMode && (
-        <div className="fixed bottom-24 left-0 right-0 px-6 z-40">
+        <div className="fixed bottom-0 inset-x-0 z-30 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+81px)] bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700">
           <button
             onClick={enterCookingMode}
-            className="w-full bg-primary-500 hover:bg-primary-600 text-white py-4 px-6 rounded-2xl font-semibold text-lg shadow-lg flex items-center justify-center gap-3 transition-colors"
+            className="w-full max-w-2xl mx-auto min-h-[52px] bg-primary-600 hover:bg-primary-700 text-white px-6 rounded-xl font-semibold text-lg flex items-center justify-center gap-3 transition-colors"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
