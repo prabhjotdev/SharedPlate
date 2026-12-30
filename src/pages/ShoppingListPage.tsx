@@ -310,7 +310,7 @@ export default function ShoppingListPage() {
                 <button
                   key={item.id}
                   onClick={() => handleQuickAddFavorite(item)}
-                  className="px-3 py-1.5 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 rounded-full text-sm font-medium hover:bg-orange-200 dark:hover:bg-orange-900/50 transition-colors"
+                  className="px-3 py-1.5 bg-primary-100 dark:bg-primary-900/50 text-primary-800 dark:text-primary-200 rounded-full text-sm font-medium hover:bg-primary-200 dark:hover:bg-primary-900 transition-colors"
                 >
                   + {item.name}
                 </button>
@@ -477,7 +477,7 @@ export default function ShoppingListPage() {
                     value={itemName}
                     onChange={(e) => setItemName(e.target.value)}
                     placeholder="e.g., Milk, Eggs, Bread..."
-                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
 
@@ -491,7 +491,7 @@ export default function ShoppingListPage() {
                     value={itemQuantity}
                     onChange={(e) => setItemQuantity(e.target.value)}
                     placeholder="e.g., 2 lbs, 1 gallon, 6 pack..."
-                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
 
@@ -503,7 +503,7 @@ export default function ShoppingListPage() {
                     </label>
                     <button
                       onClick={() => setShowCategoryModal(true)}
-                      className="text-xs text-orange-500 hover:text-orange-600"
+                      className="text-xs text-primary-700 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-200"
                     >
                       + Add Custom
                     </button>
@@ -511,7 +511,7 @@ export default function ShoppingListPage() {
                   <select
                     value={itemCategory}
                     onChange={(e) => setItemCategory(e.target.value)}
-                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-primary-500"
                   >
                     {allCategories.map((category) => (
                       <option key={category.id} value={category.id}>
@@ -531,7 +531,7 @@ export default function ShoppingListPage() {
                     value={itemNote}
                     onChange={(e) => setItemNote(e.target.value)}
                     placeholder="e.g., Brand preference, store location..."
-                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500"
+                    className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500"
                   />
                 </div>
 
@@ -539,7 +539,7 @@ export default function ShoppingListPage() {
                 <button
                   onClick={editingItem ? handleUpdateItem : handleAddItem}
                   disabled={!itemName.trim()}
-                  className="w-full py-3 bg-orange-500 text-white font-medium rounded-xl hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-3 bg-primary-600 text-white font-medium rounded-xl hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {editingItem ? 'Update Item' : 'Add to List'}
                 </button>
@@ -560,7 +560,7 @@ export default function ShoppingListPage() {
                 value={newCategoryName}
                 onChange={(e) => setNewCategoryName(e.target.value)}
                 placeholder="Category name..."
-                className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-orange-500 mb-4"
+                className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-primary-500 mb-4"
               />
               <div className="flex gap-3">
                 <button
@@ -575,7 +575,7 @@ export default function ShoppingListPage() {
                 <button
                   onClick={handleAddCustomCategory}
                   disabled={!newCategoryName.trim()}
-                  className="flex-1 py-2 bg-orange-500 text-white rounded-xl hover:bg-orange-600 disabled:opacity-50"
+                  className="flex-1 py-2 bg-primary-600 text-white rounded-xl hover:bg-primary-700 disabled:opacity-50"
                 >
                   Add
                 </button>

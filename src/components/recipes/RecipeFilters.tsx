@@ -51,7 +51,7 @@ export default function RecipeFilters({
         <select
           value={sortBy}
           onChange={(e) => onSortChange(e.target.value as SortOption)}
-          className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
+          className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
         >
           {SORT_OPTIONS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -79,7 +79,7 @@ export default function RecipeFilters({
                     ? 'bg-yellow-500 text-white'
                     : option.value === 'hard'
                     ? 'bg-red-500 text-white'
-                    : 'bg-orange-500 text-white'
+                    : 'bg-primary-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >
@@ -101,7 +101,7 @@ export default function RecipeFilters({
               onClick={() => onTimeFilterChange(option.value)}
               className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                 timeFilter === option.value
-                  ? 'bg-orange-500 text-white'
+                  ? 'bg-primary-600 text-white'
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >

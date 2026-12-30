@@ -62,7 +62,7 @@ export default function PullToRefresh({ onRefresh, children }: PullToRefreshProp
         style={{ height: refreshing ? 48 : pullDistance }}
       >
         {refreshing ? (
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-orange-500" />
+          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-500" />
         ) : pullDistance > 0 ? (
           <div className="flex flex-col items-center text-gray-500 dark:text-gray-400">
             <svg

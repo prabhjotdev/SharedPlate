@@ -107,11 +107,11 @@ export default function HouseholdSetupPage() {
 
             <button
               onClick={() => setMode('create')}
-              className="w-full bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-orange-500 transition-colors text-left"
+              className="w-full bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-primary-500 transition-colors text-left"
             >
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center">
-                  <svg className="w-6 h-6 text-orange-600 dark:text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-12 h-12 bg-primary-100 dark:bg-primary-900 rounded-full flex items-center justify-center">
+                  <svg className="w-6 h-6 text-primary-700 dark:text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                   </svg>
                 </div>
@@ -124,7 +124,7 @@ export default function HouseholdSetupPage() {
 
             <button
               onClick={() => setMode('join')}
-              className="w-full bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-orange-500 transition-colors text-left"
+              className="w-full bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border-2 border-transparent hover:border-primary-500 transition-colors text-left"
             >
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center">
@@ -159,7 +159,7 @@ export default function HouseholdSetupPage() {
                 value={householdName}
                 onChange={(e) => setHouseholdName(e.target.value)}
                 placeholder="e.g., Smith Family, Roommates, etc."
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent"
                 autoFocus
               />
             </div>
@@ -167,7 +167,7 @@ export default function HouseholdSetupPage() {
             <button
               onClick={handleCreateHousehold}
               disabled={loading || !householdName.trim()}
-              className="w-full bg-orange-500 text-white py-4 rounded-xl font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-primary-600 text-white py-4 rounded-xl font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Creating...' : 'Create Household'}
             </button>
@@ -196,7 +196,7 @@ export default function HouseholdSetupPage() {
                 }}
                 placeholder="e.g., ABC123"
                 maxLength={6}
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-transparent text-center text-2xl tracking-widest font-mono"
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent text-center text-2xl tracking-widest font-mono"
                 autoFocus
               />
             </div>
@@ -230,7 +230,7 @@ export default function HouseholdSetupPage() {
             <button
               onClick={handleJoinHousehold}
               disabled={loading || !validatedHouseholdName}
-              className="w-full bg-orange-500 text-white py-4 rounded-xl font-semibold hover:bg-orange-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full bg-primary-600 text-white py-4 rounded-xl font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Joining...' : 'Join Household'}
             </button>

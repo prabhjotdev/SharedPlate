@@ -1,3 +1,4 @@
+import { toLocalDay } from '../utils/mealWeek';
 import {
   collection,
   addDoc,
@@ -110,7 +111,7 @@ export async function scheduleDailyMealReminder(
   // Schedule local notification
   setTimeout(async () => {
     // Get today's meal plan
-    const today = new Date().toISOString().split('T')[0];
+    const today = toLocalDay(new Date());
     const mealPlanQuery = query(
       collection(db, 'mealPlans'),
       where('householdId', '==', householdId),

@@ -179,14 +179,14 @@ export default function LibraryPage() {
               placeholder="Search library..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-orange-500 focus:bg-white dark:focus:bg-gray-700 outline-none transition-all placeholder-gray-400"
+              className="w-full pl-10 pr-4 py-3 bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl focus:ring-2 focus:ring-primary-500 focus:bg-white dark:focus:bg-gray-700 outline-none transition-all placeholder-gray-400"
             />
           </div>
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`px-3 rounded-xl border transition-colors flex items-center justify-center ${
               hasActiveFilters
-                ? 'bg-orange-100 dark:bg-orange-900/30 border-orange-300 dark:border-orange-700 text-orange-600 dark:text-orange-400'
+                ? 'bg-primary-100 dark:bg-primary-900/50 border-primary-300 dark:border-primary-700 text-primary-700 dark:text-primary-300'
                 : 'bg-gray-100 dark:bg-gray-800 border-gray-100 dark:border-gray-800 text-gray-600 dark:text-gray-400'
             }`}
           >
@@ -204,7 +204,7 @@ export default function LibraryPage() {
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="text-sm text-orange-500 hover:text-orange-600"
+                  className="text-sm text-primary-700 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-200"
                 >
                   Clear filters
                 </button>
@@ -220,7 +220,7 @@ export default function LibraryPage() {
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
-                  className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none"
+                  className="w-full px-3 py-2 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none"
                 >
                   {SORT_OPTIONS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -248,7 +248,7 @@ export default function LibraryPage() {
                             ? 'bg-yellow-500 text-white'
                             : option.value === 'hard'
                             ? 'bg-red-500 text-white'
-                            : 'bg-orange-500 text-white'
+                            : 'bg-primary-600 text-white'
                           : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                       }`}
                     >
@@ -270,7 +270,7 @@ export default function LibraryPage() {
                       onClick={() => setTimeFilter(option.value)}
                       className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
                         timeFilter === option.value
-                          ? 'bg-orange-500 text-white'
+                          ? 'bg-primary-600 text-white'
                           : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
                       }`}
                     >
@@ -318,7 +318,7 @@ export default function LibraryPage() {
               </span>
             )}
             {timeFilter !== 'all' && (
-              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
+              <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900/50 dark:text-primary-300">
                 {timeFilter === 'quick' ? '<15 min' : timeFilter === 'medium' ? '15-30 min' : '>30 min'}
               </span>
             )}
@@ -327,7 +327,7 @@ export default function LibraryPage() {
                 Hiding restricted
               </span>
             )}
-            <button onClick={clearFilters} className="text-orange-500 hover:text-orange-600 ml-1">
+            <button onClick={clearFilters} className="text-primary-700 dark:text-primary-300 hover:text-primary-800 dark:hover:text-primary-200 ml-1">
               &times;
             </button>
           </div>
