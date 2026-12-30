@@ -18,7 +18,7 @@ export default function Toast() {
   if (!toastMessage) return null
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-50 animate-slide-up">
+    <div className="fixed bottom-20 left-4 right-4 z-[70] animate-slide-up">
       <div
         className={`p-4 rounded-xl shadow-lg flex items-center gap-3 ${
           toastType === 'success' ? 'bg-gray-900 text-white' : 'bg-red-500 text-white'

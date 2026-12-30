@@ -16,6 +16,7 @@ const shoppingSlice = createSlice({
     setShoppingItems: (state, action: PayloadAction<ShoppingItem[]>) => {
       state.items = action.payload;
       state.loading = false;
+      state.error = null;
     },
     addShoppingItem: (state, action: PayloadAction<ShoppingItem>) => {
       state.items.push(action.payload);

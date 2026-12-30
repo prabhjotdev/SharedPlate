@@ -43,6 +43,7 @@
 - [x] **Shopping List** - Add items manually with categories, quantities, notes, and favorites
 - [x] **Shared Shopping List** - Household members can check off items in real-time
 - [x] **Add from Recipe** - Add recipe ingredients to shopping list with one tap
+- [x] **Ready to Shop** - One tap to see only what is left to buy, grouped by category, updating the shared list
 - [ ] **Pantry Tracking** - Track what ingredients you have at home
 - [ ] **Smart Suggestions** - Suggest recipes based on pantry items
 
