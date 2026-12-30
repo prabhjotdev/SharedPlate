@@ -3,18 +3,18 @@ import { Link } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store'
 import { setRecipes, setSearchQuery } from '../store/recipesSlice'
 import { showToast } from '../store/uiSlice'
-import { useDietaryFilters } from '../hooks/useDietaryFilters'
+import { useRestrictions } from '../hooks/useRestrictions'
 import { useRecipeCategories, DEFAULT_RECIPE_CATEGORIES } from '../hooks/useRecipeCategories'
 import { fetchRecipes } from '../services/recipeService'
 import { FAVORITES, matchesSearch, type TimeFilter } from '../utils/recipeSearch'
 import type { Difficulty, SharedRecipe } from '../types'
 import CategoryTabs from '../components/library/CategoryTabs'
-import DietaryBanner from '../components/recipes/DietaryBanner'
 import EmptyCookbook from '../components/recipes/EmptyCookbook'
 import FilterSummary from '../components/recipes/FilterSummary'
 import NoRecipesFound from '../components/recipes/NoRecipesFound'
 import RecipeFilters, { type SortOption } from '../components/recipes/RecipeFilters'
 import RecipeList from '../components/recipes/RecipeList'
+import RestrictionBanner from '../components/recipes/RestrictionBanner'
 import SearchBar from '../components/recipes/SearchBar'
 import LoadError from '../components/ui/LoadError'
 import PullToRefresh from '../components/ui/PullToRefresh'
@@ -35,13 +35,14 @@ export default function MyRecipesPage() {
   const dispatch = useAppDispatch()
   const { items, loading, error, searchQuery } = useAppSelector((state) => state.recipes)
   const householdId = useAppSelector((state) => state.household.household?.id)
-  const { activeFilter, hasBlockedIngredients } = useDietaryFilters()
+  const { status, check } = useRestrictions()
   const { customCategories, addCategory, deleteCategory } = useRecipeCategories()
   const [showFilters, setShowFilters] = useState(false)
   const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all')
   const [time, setTime] = useState<TimeFilter>('all')
   const [sortBy, setSortBy] = useState<SortOption>('newest')
   const [category, setCategory] = useState('all')
+  const [hideFlagged, setHideFlagged] = useState(false)
 
   const categories = [
     { value: 'all', label: 'All' },
@@ -52,6 +53,7 @@ export default function MyRecipesPage() {
 
   const visible = items
     .filter((recipe) => matchesSearch(recipe, { query: searchQuery, category, difficulty, time }))
+    .filter((recipe) => !hideFlagged || check(recipe.ingredients).length === 0)
     .sort(SORT[sortBy])
   const hasFilters = difficulty !== 'all' || time !== 'all'
 
@@ -62,6 +64,7 @@ export default function MyRecipesPage() {
 
   const showAll = () => {
     clearFilters()
+    setHideFlagged(false)
     setCategory('all')
     dispatch(setSearchQuery(''))
   }
@@ -123,14 +126,11 @@ export default function MyRecipesPage() {
           <FilterSummary difficulty={difficulty} time={time} onClear={clearFilters} />
         )}
 
-        {activeFilter && !loading && !error && (
-          <DietaryBanner
-            name={activeFilter.name}
-            flagged={items.filter((recipe) => hasBlockedIngredients(recipe.ingredients)).length}
-          />
+        {!loading && !error && items.length > 0 && (
+          <RestrictionBanner recipes={items} hiding={hideFlagged} onToggle={() => setHideFlagged(!hideFlagged)} />
         )}
 
-        {loading ? (
+        {loading || status === 'loading' ? (
           <RecipeListSkeleton count={6} />
         ) : error ? (
           <LoadError title={error} onRetry={refresh} />

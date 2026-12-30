@@ -6,8 +6,8 @@ import { showToast } from '../store/uiSlice'
 import { addRecipe, updateRecipe } from '../store/recipesSlice'
 import { scaleIngredients, DEFAULT_SERVINGS } from '../utils/servingScaler'
 import { useWakeLock } from '../hooks/useWakeLock'
-import { useDietaryFilters } from '../hooks/useDietaryFilters'
 import DietaryWarning from '../components/recipes/DietaryWarning'
+import OthersAvoid from '../components/recipes/OthersAvoid'
 import RecipeHeader from '../components/recipes/RecipeHeader'
 import RecipeMeta from '../components/recipes/RecipeMeta'
 import ServingsControl from '../components/recipes/ServingsControl'
@@ -48,8 +48,6 @@ export default function RecipeViewPage() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cookingMode])
-
-  const { getBlockedIngredientsInRecipe } = useDietaryFilters()
 
   const recipe = items.find((r) => r.id === id)
   const originalServings = recipe?.servings || DEFAULT_SERVINGS
@@ -281,7 +279,8 @@ export default function RecipeViewPage() {
       <div className="px-4 pt-5">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{recipe.title}</h1>
 
-        <DietaryWarning ingredients={getBlockedIngredientsInRecipe(recipe.ingredients)} className="mb-2" />
+        <DietaryWarning ingredients={recipe.ingredients} className="mb-2" />
+        <OthersAvoid ingredients={recipe.ingredients} />
 
         <RecipeMeta
           prepTime={recipe.prepTime}

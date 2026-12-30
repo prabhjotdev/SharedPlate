@@ -5,7 +5,6 @@ import { showToast } from '../store/uiSlice'
 import { useState } from 'react'
 import { addLibraryRecipe } from '../services/recipeService'
 import { DEFAULT_RECIPE_CATEGORIES } from '../hooks/useRecipeCategories'
-import { useDietaryFilters } from '../hooks/useDietaryFilters'
 import DietaryWarning from '../components/recipes/DietaryWarning'
 import RecipeMeta from '../components/recipes/RecipeMeta'
 
@@ -17,8 +16,6 @@ export default function LibraryViewPage() {
   const { items: myRecipes } = useAppSelector((state) => state.recipes)
   const { household } = useAppSelector((state) => state.household)
   const [adding, setAdding] = useState(false)
-
-  const { getBlockedIngredientsInRecipe } = useDietaryFilters()
 
   const recipe = items.find((r) => r.id === id)
 
@@ -73,7 +70,7 @@ export default function LibraryViewPage() {
       <div className="px-4 pt-5">
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">{recipe.title}</h1>
 
-        <DietaryWarning ingredients={getBlockedIngredientsInRecipe(recipe.ingredients)} className="mb-2" />
+        <DietaryWarning ingredients={recipe.ingredients} className="mb-2" />
 
         <RecipeMeta
           prepTime={recipe.prepTime}

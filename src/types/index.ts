@@ -176,23 +176,28 @@ export interface RecipeCategory {
   createdAt: Date;
 }
 
-// Library Categories Types (Dietary Filter)
+// Restriction Types (ingredients to avoid)
 
-export interface DietaryFilter {
+/** Whose list it is: a user id, or null for the household's own. */
+export type RestrictionOwner = string | null;
+
+/** A shared filter from before each person had a list. */
+export interface OldDietaryFilter {
   id: string;
   name: string;
-  blockedIngredients: string[]; // Ingredients to AVOID
-  householdId: string;
-  createdBy: string;
-  createdAt: Date;
-  updatedAt: Date;
+  blockedIngredients: string[];
+  handledBy: string[]; // Users who have moved it to a list or don't need it
 }
 
-export interface LibraryCategoryState {
-  dietaryFilters: DietaryFilter[];
-  activeDietaryFilterId: string | null;
-  loading: boolean;
-  error: string | null;
+export interface RestrictionData {
+  household: string[];
+  personal: Record<string, string[]>; // By user id
+  oldFilters: OldDietaryFilter[];
+  activeFilterId: string | null; // The old filter this user had turned on
+}
+
+export interface RestrictionsState extends RestrictionData {
+  status: 'loading' | 'ready' | 'error'; // Unless ready, recipes have not been checked
 }
 
 // Meal Planner Types
@@ -217,5 +222,5 @@ export interface RootState {
   ui: UIState;
   household: HouseholdState;
   shopping: ShoppingListState;
-  libraryCategories: LibraryCategoryState;
+  restrictions: RestrictionsState;
 }

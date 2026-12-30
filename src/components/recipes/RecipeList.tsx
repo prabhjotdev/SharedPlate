@@ -1,6 +1,6 @@
 import { useAppDispatch, useAppSelector } from '../../store'
 import { showToast } from '../../store/uiSlice'
-import { useDietaryFilters } from '../../hooks/useDietaryFilters'
+import { useRestrictions } from '../../hooks/useRestrictions'
 import { setRecipeFavorite } from '../../services/recipeService'
 import type { SharedRecipe } from '../../types'
 import RecipeCard from './RecipeCard'
@@ -8,7 +8,7 @@ import RecipeCard from './RecipeCard'
 export default function RecipeList({ recipes }: { recipes: SharedRecipe[] }) {
   const dispatch = useAppDispatch()
   const members = useAppSelector((state) => state.household.household?.members)
-  const { getBlockedIngredientsInRecipe } = useDietaryFilters()
+  const { check } = useRestrictions()
 
   const getAuthor = (uid: string): string | null => {
     const member = members?.find((m) => m.uid === uid)
@@ -31,7 +31,7 @@ export default function RecipeList({ recipes }: { recipes: SharedRecipe[] }) {
           key={recipe.id}
           recipe={recipe}
           author={getAuthor(recipe.createdBy)}
-          blocked={getBlockedIngredientsInRecipe(recipe.ingredients)}
+          flagged={check(recipe.ingredients).length > 0}
           onToggleFavorite={toggleFavorite}
         />
       ))}

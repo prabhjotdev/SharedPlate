@@ -15,6 +15,7 @@ import {
 } from '../services/householdService'
 import NotificationSettings from '../components/notifications/NotificationSettings'
 import type { HouseholdMember, MemberPermission } from '../types'
+import { useRestrictions } from '../hooks/useRestrictions'
 
 type Theme = 'light' | 'dark' | 'system'
 
@@ -106,6 +107,7 @@ function SettingsRow({
 }
 
 export default function SettingsPage() {
+  const hasOldFilters = useRestrictions().unsettledFilters.length > 0
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
   const { theme } = useAppSelector((state) => state.settings)
@@ -572,7 +574,7 @@ export default function SettingsPage() {
           iconBg="bg-purple-100 dark:bg-purple-900/30"
           defaultOpen={true}
         >
-          {/* Dietary Filters */}
+          {/* Restrictions */}
           <SettingsRow
             icon={
               <svg className="w-5 h-5 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -580,9 +582,9 @@ export default function SettingsPage() {
               </svg>
             }
             iconBg="bg-amber-100 dark:bg-amber-900/30"
-            title="Dietary Filters"
-            subtitle="Manage ingredients to avoid"
-            onClick={() => navigate('/dietary-filters')}
+            title="Restrictions"
+            subtitle={hasOldFilters ? 'Choose where your old filters belong' : 'Ingredients to avoid'}
+            onClick={() => navigate('/restrictions')}
           />
 
           {/* Theme Selection */}

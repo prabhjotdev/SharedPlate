@@ -11,7 +11,7 @@ import EditRecipePage from './pages/EditRecipePage'
 import SettingsPage from './pages/SettingsPage'
 import HouseholdSetupPage from './pages/HouseholdSetupPage'
 import ShoppingListPage from './pages/ShoppingListPage'
-import DietaryFiltersPage from './pages/DietaryFiltersPage'
+import RestrictionsPage from './pages/RestrictionsPage'
 import MealPlannerPage from './pages/MealPlannerPage'
 import ShoppingTrip from './components/shopping/ShoppingTrip'
 
@@ -79,13 +79,13 @@ function App() {
               }
             />
 
-            {/* Dietary Filters */}
+            {/* Restrictions */}
             <Route
-              path="/dietary-filters"
+              path="/restrictions"
               element={
                 <ProtectedRoute>
                   <HouseholdRoute>
-                    <DietaryFiltersPage />
+                    <RestrictionsPage />
                   </HouseholdRoute>
                 </ProtectedRoute>
               }

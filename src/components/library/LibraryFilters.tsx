@@ -31,10 +31,6 @@ interface LibraryFiltersProps {
   setDifficultyFilter: (difficulty: Difficulty | 'all') => void
   timeFilter: TimeFilter
   setTimeFilter: (time: TimeFilter) => void
-  /** Name of the dietary filter that is on, if any. */
-  dietaryFilterName?: string
-  hideBlockedRecipes: boolean
-  setHideBlockedRecipes: (hide: boolean) => void
   hasActiveFilters: boolean
   clearFilters: () => void
 }
@@ -46,9 +42,6 @@ export default function LibraryFilters({
   setDifficultyFilter,
   timeFilter,
   setTimeFilter,
-  dietaryFilterName,
-  hideBlockedRecipes,
-  setHideBlockedRecipes,
   hasActiveFilters,
   clearFilters,
 }: LibraryFiltersProps) {
@@ -134,25 +127,6 @@ export default function LibraryFilters({
             ))}
           </div>
         </div>
-
-        {/* Dietary Filter Toggle */}
-        {dietaryFilterName && (
-          <div>
-            <label className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2 block">
-              Dietary Filter: {dietaryFilterName}
-            </label>
-            <button
-              onClick={() => setHideBlockedRecipes(!hideBlockedRecipes)}
-              className={`px-4 min-h-[44px] rounded-full text-sm font-medium transition-colors ${
-                hideBlockedRecipes
-                  ? 'bg-primary-600 text-white'
-                  : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-              }`}
-            >
-              {hideBlockedRecipes ? 'Hiding flagged recipes' : 'Hide flagged recipes'}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   )
