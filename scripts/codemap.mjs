@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from '
 import { dirname, join, relative } from 'node:path';
 
 const OUT = 'docs/CODEMAP.md';
-const ROOTS = ['src', 'scripts', 'firestore-tests'];
+const ROOTS = ['src', 'scripts', 'firestore-tests', 'worker/src'];
 const files = [];
 const walk = (dir) => {
   for (const name of readdirSync(dir)) {

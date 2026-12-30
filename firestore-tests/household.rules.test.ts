@@ -41,6 +41,7 @@ const SHARED = [
   'dietaryFilters',
   'recipeCategories',
   'mealPlanItems',
+  'householdLibrary',
 ]
 
 describe.each(SHARED)('%s', (name) => {
@@ -87,6 +88,15 @@ describe('mealPlanItems', () => {
   it('nobody turns a meal into someone else’s', async () => {
     await add('alex', 'own', { forUserId: 'alex' })
     await assertFails(updateDoc(doc(as('sam'), 'mealPlanItems/own'), { forUserId: null }))
+  })
+})
+
+describe('householdLibrary', () => {
+  it('records who really added a recipe, and is not edited or moved', async () => {
+    const add = (addedBy: string) => setDoc(doc(as('sam'), 'householdLibrary/new'), { householdId: 'h1', addedBy })
+    await assertFails(add('alex'))
+    await assertSucceeds(add('sam'))
+    await assertFails(updateDoc(doc(as('sam'), 'householdLibrary/new'), { title: 'Other' }))
   })
 })
 

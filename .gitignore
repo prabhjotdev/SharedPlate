@@ -42,3 +42,7 @@ firebase-debug.log
 firestore-debug.log*
 ui-debug.log*
 coverage
+
+# Cloudflare worker, local only
+.wrangler
+.dev.vars

@@ -6,6 +6,7 @@ import MyRecipesPage from './pages/MyRecipesPage'
 import LibraryPage from './pages/LibraryPage'
 import RecipeViewPage from './pages/RecipeViewPage'
 import LibraryViewPage from './pages/LibraryViewPage'
+import AskAiPage from './pages/AskAiPage'
 import AddRecipePage from './pages/AddRecipePage'
 import EditRecipePage from './pages/EditRecipePage'
 import SettingsPage from './pages/SettingsPage'
@@ -74,6 +75,18 @@ function App() {
                 <ProtectedRoute>
                   <HouseholdRoute>
                     <SettingsPage />
+                  </HouseholdRoute>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Ask AI */}
+            <Route
+              path="/library/ask"
+              element={
+                <ProtectedRoute>
+                  <HouseholdRoute>
+                    <AskAiPage />
                   </HouseholdRoute>
                 </ProtectedRoute>
               }
