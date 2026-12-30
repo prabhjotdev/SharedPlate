@@ -16,6 +16,16 @@ describe('mentions', () => {
     ['200 g strawberries', 'strawberry'],
     ['1 cookie', 'cookies'],
     ['1 egg (large)', 'egg ('],
+    ['4 slices fresh Mozzarella', 'cheese'],
+    ['50 g Gruyère, grated', 'cheeses'],
+    ['1/4 cup grated parmesan', 'cheese'],
+    ['1 can chickpeas\n1 cup peas', 'peas'],
+    ['1 cup chickpeas', 'chickpea'],
+    ['1 head butter lettuce\n1 tbsp butter', 'butter'],
+    ['2 tbsp butter\nlettuce, shredded', 'butter'],
+    ['1 tbsp butter, lettuce leaves', 'butter'],
+    ['1 lemon, juiced\n1 cup orange juice', 'juice'],
+    ['1 butternut squash', 'butternut squash'],
   ])('finds %j when avoiding %j', (text, avoid) => expect(mentions(text, avoid)).toBe(true))
 
   it.each([
@@ -23,6 +33,12 @@ describe('mentions', () => {
     ['1 eggplant', 'eggs'],
     ['1 cup oats', 'milk'],
     ['1 cup oats', ' '],
+    ['1 cup edamame', 'cheese'],
+    ['2 cans chickpeas, drained', 'peas'],
+    ['1/2 cup chick pea flour', 'pea'],
+    ['1 head butter lettuce', 'butter'],
+    ['1 butternut squash', 'butter'],
+    ['2 lemons, juiced and zested', 'juice'],
   ])('does not find %j when avoiding %j', (text, avoid) => expect(mentions(text, avoid)).toBe(false))
 })
 
