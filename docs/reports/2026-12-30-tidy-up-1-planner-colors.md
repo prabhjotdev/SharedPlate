@@ -11,7 +11,7 @@ Not in this PR: Settings groups opening their own screens.
 Mockup: https://claude.ai/artifact/Medb9xQvkAtqaWf6xU9TuU (version 1798657924-6a09), approved 2026-12-30 · Spec: not needed (no data model or rules change)
 
 ## Tests
-Added: 10 unit. Gate: lint ✓ · types ✓ · unit ✓ · rules ✓ (rules unchanged) · build ✓
+Added: 9 unit. Gate: lint ✓ · types ✓ · unit ✓ · rules ✓ (rules unchanged) · build ✓
 Emulator: add and remove a meal, both weeks, open a recipe, 9 pm Pacific, offline error and recovery, filter on and flagged recipe, dark mode.
 
 ## Security
