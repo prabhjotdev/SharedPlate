@@ -26,6 +26,29 @@ describe('mentions', () => {
     ['1 tbsp butter, lettuce leaves', 'butter'],
     ['1 lemon, juiced\n1 cup orange juice', 'juice'],
     ['1 butternut squash', 'butternut squash'],
+    ['4 salmon fillets', 'fish'],
+    ['3 anchovies', 'fish'],
+    ['1 tsp Worcestershire sauce', 'fish'],
+    ['1 lb shrimp', 'seafood'],
+    ['2 tins sardines', 'seafood'],
+    ['1 dozen oysters', 'shellfish'],
+    ['1 cup milk', 'dairy'],
+    ['1/2 cup crème fraîche', 'dairy'],
+    ['1 cup paneer', 'dairy'],
+    ['1 can coconut milk\n1 tbsp butter', 'dairy'],
+    ['1 cup oat\nmilk', 'dairy'],
+    ['1/2 cup almonds', 'nuts'],
+    ['1/4 cup cashews', 'tree nuts'],
+    ['2 tbsp soy sauce', 'gluten'],
+    ['1 cup rice flour\n1 cup flour', 'gluten'],
+    ['200 g penne', 'pasta'],
+    ['4 slices bacon', 'pork'],
+    ['1 lb ground turkey', 'meat'],
+    ['1 block tofu', 'soy'],
+    ['2 tbsp mayo', 'eggs'],
+    ['2 tbsp pesto', 'nuts'],
+    ['1/2 cup tzatziki', 'dairy'],
+    ['1 slice toast', 'gluten'],
   ])('finds %j when avoiding %j', (text, avoid) => expect(mentions(text, avoid)).toBe(true))
 
   it.each([
@@ -39,6 +62,14 @@ describe('mentions', () => {
     ['1 head butter lettuce', 'butter'],
     ['1 butternut squash', 'butter'],
     ['2 lemons, juiced and zested', 'juice'],
+    ['1 can coconut milk\n2 tbsp peanut butter', 'dairy'],
+    ['1/2 tsp nutmeg\n2 tbsp nutritional yeast', 'nuts'],
+    ['1/2 cup almond flour\n6 corn tortillas', 'gluten'],
+    ['1 cup oyster mushrooms', 'shellfish'],
+    ['50 g goat cheese', 'meat'],
+    ['4 chicken sausages', 'pork'],
+    ['1 graham slice', 'pork'],
+    ['1 cup steel-cut oats', 'fish'],
   ])('does not find %j when avoiding %j', (text, avoid) => expect(mentions(text, avoid)).toBe(false))
 })
 
@@ -73,6 +104,9 @@ it('splits typed ingredients on commas', () => {
 
 it('suggests related ingredients for singular and plural words', () => {
   expect(relatedIngredients('Milk')).toContain('cheese')
-  expect(relatedIngredients('eggs')).toEqual(['mayonnaise'])
+  expect(relatedIngredients('sugars')).toContain('honey')
+  // Already covered by the word itself
+  expect(relatedIngredients('eggs')).toEqual([])
+  expect(relatedIngredients('dairy')).toEqual([])
   expect(relatedIngredients('constructor')).toEqual([])
 })
