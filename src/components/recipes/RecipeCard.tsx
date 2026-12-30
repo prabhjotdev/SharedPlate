@@ -14,16 +14,16 @@ const ICONS: Record<string, string> = {
 interface RecipeCardProps {
   recipe: SharedRecipe
   author: string | null
-  blocked: string[]
+  flagged: boolean
   onToggleFavorite: (recipe: SharedRecipe) => void
 }
 
-export default function RecipeCard({ recipe, author, blocked, onToggleFavorite }: RecipeCardProps) {
+export default function RecipeCard({ recipe, author, flagged, onToggleFavorite }: RecipeCardProps) {
   const minutes = totalMinutes(recipe)
   return (
     <li
       className={`relative flex bg-white dark:bg-gray-800 rounded-2xl shadow-sm border overflow-hidden hover:shadow-md transition-shadow ${
-        blocked.length > 0 ? 'border-orange-300 dark:border-orange-700' : 'border-gray-200 dark:border-gray-700'
+        flagged ? 'border-orange-300 dark:border-orange-700' : 'border-gray-200 dark:border-gray-700'
       }`}
     >
       <Link to={`/recipe/${recipe.id}`} className="flex flex-1 min-w-0">
@@ -39,7 +39,7 @@ export default function RecipeCard({ recipe, author, blocked, onToggleFavorite }
             {recipe.difficulty && <DifficultyPill difficulty={recipe.difficulty} />}
             {author && <span>{author}</span>}
           </span>
-          <DietaryWarning ingredients={blocked} className="mt-2" />
+          <DietaryWarning ingredients={recipe.ingredients} className="mt-2" />
         </span>
       </Link>
       <button

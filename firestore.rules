@@ -97,7 +97,22 @@ service cloud.firestore {
       allow delete: if isAuthenticated() && belongsToUserHousehold();
     }
 
-    // Dietary filters collection (ingredients to avoid)
+    // Restrictions collection (ingredients to avoid): one list per household, one per member.
+    // Every member can read them all. Anyone edits the household's; only its owner edits a personal one.
+    match /restrictions/{listId} {
+      function isAllowedList() {
+        let list = request.resource.data;
+        return list.keys().hasOnly(['householdId', 'userId', 'ingredients', 'updatedAt']) &&
+          list.ingredients is list &&
+          ((list.userId == null && listId == list.householdId + '_household') ||
+            (list.userId == request.auth.uid && listId == list.householdId + '_' + request.auth.uid));
+      }
+      allow read: if isAuthenticated() && belongsToUserHousehold();
+      allow create: if isAuthenticated() && isCreatingForOwnHousehold() && isAllowedList();
+      allow update: if isAuthenticated() && belongsToUserHousehold() && keepsHousehold() && isAllowedList();
+    }
+
+    // Dietary filters collection (from before there were restriction lists)
     match /dietaryFilters/{filterId} {
       allow read: if isAuthenticated() && belongsToUserHousehold();
       allow create: if isAuthenticated() && isCreatingForOwnHousehold();

@@ -69,6 +69,14 @@ const docs = {
     steps: 'Cook the mushrooms\nMake the white sauce\nLayer\nBake 45 minutes\nRest 10 minutes',
     servings: 6, prepTime: 40, cookTime: 60, difficulty: 'hard',
   }),
+  'sharedRecipes/banana-muffins': recipe('Banana Oat Muffins', 'alex', {
+    ingredients: '2 ripe bananas\n1 cup oats\n2 eggs\n1/2 cup brown sugar',
+    steps: 'Mash the bananas\nMix\nBake 20 minutes',
+    servings: 6, prepTime: 10, cookTime: 20, difficulty: 'easy', category: 'breakfast',
+  }),
+  [`restrictions/${householdId}_household`]: { householdId, userId: null, ingredients: ['sugar'], updatedAt: now },
+  [`restrictions/${householdId}_alex`]: { householdId, userId: 'alex', ingredients: ['banana'], updatedAt: now },
+  // A filter from before there were restriction lists
   'dietaryFilters/nut-free': { name: 'Nut-free', blockedIngredients: ['peanut', 'almond'], householdId, createdBy: 'sam', ...stamp },
   'recipeCategories/weeknight': { name: 'Weeknight', householdId, createdBy: 'alex', createdAt: now },
 };
@@ -82,7 +90,7 @@ meals.forEach(([recipeId, recipeTitle, offset]) => {
 });
 people.forEach((p) => {
   docs[`allowedUsers/${p.email}`] = { email: p.email, displayName: p.displayName, uid: p.uid, createdAt: now };
-  docs[`userDietaryPreferences/${householdId}_${p.uid}`] = { activeDietaryFilterId: null, householdId, userId: p.uid, updatedAt: now };
+  docs[`userDietaryPreferences/${householdId}_${p.uid}`] = { activeDietaryFilterId: p.uid === 'sam' ? 'nut-free' : null, householdId, userId: p.uid, updatedAt: now };
 });
 libraryRecipes.forEach((r, i) => {
   docs[`libraryRecipes/library-${i}`] = r;

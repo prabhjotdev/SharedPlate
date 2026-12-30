@@ -26,13 +26,14 @@
 ## Dietary Preferences & Restrictions
 
 - [ ] **Dietary Profiles** - Pre-defined profiles: Gluten-free, Dairy-free, Nut-free, Vegetarian, Vegan, Shellfish-free, Low-sodium, etc.
-- [ ] **Custom Restrictions** - Add specific ingredients to avoid (e.g., cilantro, spicy foods)
-- [ ] **Library Filtering** - Library page hides or flags recipes containing restricted ingredients (user's choice: hide vs show with warning)
+- [x] **Custom Restrictions** - Add specific ingredients to avoid (e.g., cilantro, spicy foods)
+- [x] **Library Filtering** - Library page hides or flags recipes containing restricted ingredients (user's choice: hide vs show with warning)
 - [ ] **Smart Ingredient Matching** - Fuzzy matching to handle variations (e.g., "milk" matches "whole milk", "skim milk" but not "coconut milk")
-- [ ] **Restriction Settings Page** - Manage dietary profiles and custom restrictions in Settings
-- [ ] **Per-User Preferences** - Each household member can have their own dietary settings
+- [x] **Restriction Settings Page** - Manage dietary profiles and custom restrictions in Settings
+- [x] **Per-User Preferences** - A household list plus one list per member, checked together
+- [ ] **Per-Person Planner** - Each member plans their own week; a meal can be for Everyone (mockup approved)
 
-*Note: My Recipes page is NOT filtered - users are responsible for their own recipes.*
+*Note: My Recipes flags recipes too, and can hide them.*
 
 ## Meal Planning
 
