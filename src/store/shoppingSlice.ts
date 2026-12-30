@@ -18,9 +18,6 @@ const shoppingSlice = createSlice({
       state.loading = false;
       state.error = null;
     },
-    addShoppingItem: (state, action: PayloadAction<ShoppingItem>) => {
-      state.items.push(action.payload);
-    },
     updateShoppingItem: (state, action: PayloadAction<{ id: string; updates: Partial<ShoppingItem> }>) => {
       const index = state.items.findIndex(item => item.id === action.payload.id);
       if (index !== -1) {
@@ -71,7 +68,6 @@ const shoppingSlice = createSlice({
 
 export const {
   setShoppingItems,
-  addShoppingItem,
   updateShoppingItem,
   removeShoppingItem,
   toggleItemChecked,

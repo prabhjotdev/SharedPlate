@@ -4,6 +4,7 @@ import {
   addDoc,
   updateDoc,
   deleteDoc,
+  getDocs,
   query,
   where,
   serverTimestamp,
@@ -11,6 +12,7 @@ import {
   onSnapshot,
 } from 'firebase/firestore'
 import { db } from './firebase'
+import { planRecipeLines } from '../utils/shoppingMerge'
 import type { ShoppingItem, CustomCategory } from '../types'
 
 // Default categories (used for display order and names)
@@ -132,20 +134,27 @@ export async function deleteCustomCategoryFromFirestore(categoryId: string): Pro
   await deleteDoc(categoryRef)
 }
 
-// Add items from a recipe's ingredients
+// Add items from a recipe's ingredients. Lines already on the list are counted up, not repeated.
 export async function addRecipeIngredientsToShoppingList(
   ingredients: string[],
   householdId: string,
   addedBy: string,
   addedByName?: string
 ): Promise<void> {
+  const existing = await getDocs(query(collection(db, 'shoppingItems'), where('householdId', '==', householdId)))
+  const items = existing.docs.map((docSnap) => ({ id: docSnap.id, ...docSnap.data() })) as ShoppingItem[]
+  const { create, update } = planRecipeLines(items, ingredients)
   const batch = writeBatch(db)
 
-  ingredients.forEach(ingredient => {
+  update.forEach(({ id, quantity }) => {
+    batch.update(doc(db, 'shoppingItems', id), { quantity, isChecked: false, updatedAt: serverTimestamp() })
+  })
+
+  create.forEach(({ name, quantity }) => {
     const itemRef = doc(collection(db, 'shoppingItems'))
     batch.set(itemRef, {
-      name: ingredient,
-      quantity: '',
+      name,
+      quantity,
       category: 'other',
       isChecked: false,
       isFavorite: false,

@@ -4,7 +4,6 @@ import { useAppDispatch, useAppSelector } from '../store'
 import {
   toggleItemFavorite,
   removeShoppingItem,
-  addShoppingItem,
 } from '../store/shoppingSlice'
 import { showToast } from '../store/uiSlice'
 import type { ShoppingItem } from '../types'
@@ -18,6 +17,7 @@ import {
   addCustomCategoryToFirestore,
 } from '../services/shoppingService'
 import { useShoppingCategories, useShoppingSubscription, useToggleChecked } from '../hooks/useShoppingList'
+import { mergeIntoList } from '../utils/shoppingMerge'
 import { groupByCategory } from '../utils/shoppingTrip'
 import ShoppingItemRow from '../components/shopping/ShoppingItemRow'
 import ActionMenu from '../components/ui/ActionMenu'
@@ -75,29 +75,57 @@ export default function ShoppingListPage() {
     setEditingId(null)
   }
 
-  const handleAddItem = async () => {
-    if (!itemName.trim() || !household?.id || !user) return
+  // Adds an item, or updates the one already on the list under that name
+  const addToList = async ({
+    name,
+    quantity,
+    category,
+    note,
+  }: Pick<ShoppingItem, 'name' | 'quantity' | 'category' | 'note'>): Promise<boolean> => {
+    if (!household?.id || !user) return false
+    const entry = { name, quantity, category, note }
 
     try {
-      const newItem: Omit<ShoppingItem, 'id' | 'createdAt' | 'updatedAt'> = {
-        name: itemName.trim(),
-        quantity: itemQuantity.trim(),
-        category: itemCategory,
-        isChecked: false,
-        isFavorite: false,
-        note: itemNote.trim() || undefined,
-        addedBy: user.uid,
-        addedByName: user.displayName || user.email,
-        householdId: household.id,
+      const match = mergeIntoList(items, entry)
+      if (!match) {
+        await addShoppingItemToFirestore({
+          ...entry,
+          isChecked: false,
+          isFavorite: false,
+          addedBy: user.uid,
+          addedByName: user.displayName || user.email,
+          householdId: household.id,
+        })
+        return true
       }
 
-      const id = await addShoppingItemToFirestore(newItem)
-      dispatch(addShoppingItem({ ...newItem, id, createdAt: new Date(), updatedAt: new Date() }))
-      resetForm()
-      setShowAddModal(false)
+      const { item, changes } = match
+      if (Object.keys(changes).length > 0) await updateShoppingItemInFirestore(item.id, changes)
+      const message = item.isChecked
+        ? `${item.name} is back on your list`
+        : changes.quantity
+          ? `${item.name} was already on your list. Now: ${changes.quantity}`
+          : `${item.name} is already on your list`
+      dispatch(showToast({ message, type: 'success' }))
+      return true
     } catch (error) {
       console.error('Failed to add item:', error)
+      dispatch(showToast({ message: `Couldn’t add ${name}. Try again.`, type: 'error' }))
+      return false
     }
+  }
+
+  const handleAddItem = async () => {
+    if (!itemName.trim()) return
+    const added = await addToList({
+      name: itemName.trim(),
+      quantity: itemQuantity.trim(),
+      category: itemCategory,
+      note: itemNote.trim() || undefined,
+    })
+    if (!added) return
+    resetForm()
+    setShowAddModal(false)
   }
 
   const handleUpdateItem = async () => {
@@ -108,7 +136,7 @@ export default function ShoppingListPage() {
         name: itemName.trim(),
         quantity: itemQuantity.trim(),
         category: itemCategory,
-        note: itemNote.trim() || undefined,
+        note: itemNote.trim(),
       }
 
       await updateShoppingItemInFirestore(editingItem.id, updates)
@@ -156,28 +184,6 @@ export default function ShoppingListPage() {
     } catch (error) {
       console.error('Failed to clear checked items:', error)
       dispatch(showToast({ message: 'Couldn’t clear checked items. Try again.', type: 'error' }))
-    }
-  }
-
-  const handleQuickAddFavorite = async (favoriteItem: ShoppingItem) => {
-    if (!household?.id || !user) return
-
-    try {
-      const newItem: Omit<ShoppingItem, 'id' | 'createdAt' | 'updatedAt'> = {
-        name: favoriteItem.name,
-        quantity: favoriteItem.quantity,
-        category: favoriteItem.category,
-        isChecked: false,
-        isFavorite: false,
-        note: favoriteItem.note,
-        addedBy: user.uid,
-        addedByName: user.displayName || user.email,
-        householdId: household.id,
-      }
-
-      await addShoppingItemToFirestore(newItem)
-    } catch (error) {
-      console.error('Failed to quick add item:', error)
     }
   }
 
@@ -306,7 +312,7 @@ export default function ShoppingListPage() {
               {favoriteItems.slice(0, 8).map((item) => (
                 <button
                   key={item.id}
-                  onClick={() => handleQuickAddFavorite(item)}
+                  onClick={() => addToList(item)}
                   className="px-4 min-h-[44px] bg-primary-100 dark:bg-primary-900/50 text-primary-800 dark:text-primary-200 rounded-full text-sm font-medium hover:bg-primary-200 dark:hover:bg-primary-900 transition-colors"
                 >
                   + {item.name}
