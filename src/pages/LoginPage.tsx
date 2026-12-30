@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate } from 'react-router-dom'
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, updateProfile } from 'firebase/auth'
 import { auth, googleProvider } from '../services/firebase'
 import { useAppSelector } from '../store'
 
 export default function LoginPage() {
-  const navigate = useNavigate()
   const { isAuthenticated, isAllowed, error: authError } = useAppSelector((state) => state.auth)
   const [isSignUp, setIsSignUp] = useState(false)
   const [name, setName] = useState('')
@@ -14,10 +13,8 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  // Redirect if already authenticated and allowed
-  if (isAuthenticated && isAllowed) {
-    navigate('/', { replace: true })
-  }
+  // Signed in. If checking the account failed, the next page explains that and can try again.
+  if (isAuthenticated && (isAllowed || authError)) return <Navigate to="/" replace />
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault()

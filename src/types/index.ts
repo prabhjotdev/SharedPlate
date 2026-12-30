@@ -89,8 +89,9 @@ export interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isAllowed: boolean;
-  loading: boolean;
+  loading: boolean; // true until it is certain whether someone is signed in
   error: string | null;
+  attempt: number; // goes up to try again
 }
 
 export interface RecipesState {
@@ -115,8 +116,9 @@ export interface UIState {
 export interface HouseholdState {
   household: Household | null;
   inviteCodes: InviteCode[];
-  loading: boolean;
+  loading: boolean; // true until it is certain whether there is a household
   error: string | null;
+  attempt: number; // goes up to try again
 }
 
 // Shopping List Types

@@ -9,28 +9,31 @@ interface HouseholdProviderProps {
 
 export default function HouseholdProvider({ children }: HouseholdProviderProps) {
   const dispatch = useAppDispatch()
-  const { user, isAuthenticated, isAllowed } = useAppSelector((state) => state.auth)
+  const { user, isAllowed } = useAppSelector((state) => state.auth)
+  const attempt = useAppSelector((state) => state.household.attempt)
 
   useEffect(() => {
-    async function loadHousehold() {
-      if (!user || !isAuthenticated || !isAllowed) {
-        dispatch(setHousehold(null))
-        return
-      }
-
+    if (!user || !isAllowed) {
+      // Unknown until someone is signed in, which is not the same as "no household"
+      dispatch(setHousehold(null))
       dispatch(setLoading(true))
-
-      try {
-        const household = await findUserHousehold(user.uid)
-        dispatch(setHousehold(household))
-      } catch (error) {
-        console.error('Error loading household:', error)
-        dispatch(setError('Failed to load household'))
-      }
+      return
     }
 
-    loadHousehold()
-  }, [user, isAuthenticated, isAllowed, dispatch])
+    let current = true
+    dispatch(setLoading(true))
+    findUserHousehold(user.uid)
+      .then((household) => {
+        if (current) dispatch(setHousehold(household))
+      })
+      .catch((error) => {
+        console.error('Error loading household:', error)
+        if (current) dispatch(setError('Couldn’t load your household'))
+      })
+    return () => {
+      current = false
+    }
+  }, [user, isAllowed, attempt, dispatch])
 
   return <>{children}</>
 }

@@ -3,6 +3,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  getDocsFromServer,
   setDoc,
   updateDoc,
   query,
@@ -87,7 +88,8 @@ export async function getHousehold(householdId: string): Promise<Household | nul
 export async function findUserHousehold(uid: string): Promise<Household | null> {
   // The rules only allow reading your own households, so the query must filter on memberUids
   const q = query(collection(db, 'households'), where('memberUids', 'array-contains', uid), limit(1))
-  const snapshot = await getDocs(q)
+  // Offline, the local cache would answer "no household", so only trust the server
+  const snapshot = await getDocsFromServer(q)
 
   return snapshot.empty ? null : toHousehold(snapshot.docs[0])
 }

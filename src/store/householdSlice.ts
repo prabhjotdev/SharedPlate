@@ -7,6 +7,7 @@ const initialState: HouseholdState = {
   inviteCodes: [],
   loading: true,
   error: null,
+  attempt: 0,
 }
 
 const householdSlice = createSlice({
@@ -16,6 +17,7 @@ const householdSlice = createSlice({
     setHousehold: (state, action: PayloadAction<Household | null>) => {
       state.household = action.payload
       state.loading = false
+      state.error = null
     },
     setInviteCodes: (state, action: PayloadAction<InviteCode[]>) => {
       state.inviteCodes = action.payload
@@ -29,6 +31,11 @@ const householdSlice = createSlice({
     setError: (state, action: PayloadAction<string | null>) => {
       state.error = action.payload
       state.loading = false
+    },
+    retryHousehold: (state) => {
+      state.attempt += 1
+      state.loading = true
+      state.error = null
     },
     updateMemberPermission: (
       state,
@@ -68,6 +75,7 @@ export const {
   addInviteCode,
   setLoading,
   setError,
+  retryHousehold,
   updateMemberPermission,
   addMember,
   removeMember,
