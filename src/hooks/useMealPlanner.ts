@@ -28,9 +28,9 @@ export function useMealPlanner() {
   const current = loaded?.key === key ? loaded : null
 
   const addMeal = useCallback(
-    async (recipeId: string, recipeTitle: string, date: string, mealSlot: MealSlot) => {
+    async (recipeId: string, recipeTitle: string, date: string, mealSlot: MealSlot, forEveryone: boolean) => {
       if (!householdId || !uid) throw new Error('No household or user')
-      await addMealPlanItem({ recipeId, recipeTitle, date, mealSlot, householdId, addedBy: uid })
+      await addMealPlanItem({ recipeId, recipeTitle, date, mealSlot, householdId, addedBy: uid, forUserId: forEveryone ? null : uid })
     },
     [householdId, uid]
   )

@@ -1,13 +1,11 @@
-import { toLocalDay } from '../utils/mealWeek';
+import { getMealsFor, getMealsForDay, toLocalDay } from '../utils/mealWeek';
 import {
   collection,
   addDoc,
   serverTimestamp,
-  query,
-  where,
-  getDocs,
 } from 'firebase/firestore';
 import { db } from './firebase';
+import { fetchMealsOn } from './mealPlanService';
 import { sendLocalNotification } from './notificationService';
 
 // Types for notification payloads
@@ -110,31 +108,17 @@ export async function scheduleDailyMealReminder(
 
   // Schedule local notification
   setTimeout(async () => {
-    // Get today's meal plan
+    // Today's meals for this user: their own and the ones for everyone
     const today = toLocalDay(new Date());
-    const mealPlanQuery = query(
-      collection(db, 'mealPlans'),
-      where('householdId', '==', householdId),
-      where('date', '==', today)
-    );
 
     try {
-      const snapshot = await getDocs(mealPlanQuery);
-      if (!snapshot.empty) {
-        const mealPlan = snapshot.docs[0].data();
-        const meals = [];
-
-        if (mealPlan.breakfast?.title) meals.push(mealPlan.breakfast.title);
-        if (mealPlan.lunch?.title) meals.push(mealPlan.lunch.title);
-        if (mealPlan.dinner?.title) meals.push(mealPlan.dinner.title);
-
-        if (meals.length > 0) {
-          sendLocalNotification(
-            "Today's Meals",
-            meals.join(', '),
-            { type: 'meal_reminder', url: '/meal-planner' }
-          );
-        }
+      const meals = getMealsForDay(getMealsFor(await fetchMealsOn(householdId, today), userId), today);
+      if (meals.length > 0) {
+        sendLocalNotification(
+          "Today's Meals",
+          meals.map((meal) => meal.recipeTitle).join(', '),
+          { type: 'meal_reminder', url: '/meal-planner' }
+        );
       }
     } catch (error) {
       console.error('Error fetching meal plan for reminder:', error);
